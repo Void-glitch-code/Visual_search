@@ -3,7 +3,9 @@ could be a contender for final year project may never get public who knows fuck 
 
 
 -----Plan------ will be edited later 
-VisualSearch — Cross-Web Visual Similarity Search Engine
+
+
+<h1>VisualSearch — Cross-Web Visual Similarity Search Engine</h1>
 
 1. Project Overview
 
