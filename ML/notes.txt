@@ -1,0 +1,53 @@
+Day 1 — VisualSearch
+
+## embedding.py
+
+**Imports**
+
+* `Path` → image file paths
+* `Union` → accepts path or PIL image
+* `numpy` → embedding arrays
+* `torch` → PyTorch + CUDA
+* `Image` → opens/processes images
+* `CLIPModel` → pretrained CLIP model
+* `CLIPProcessor` → converts images to CLIP tensors
+
+**Model**
+
+* CLIP: `openai/clip-vit-base-patch32`
+* Device: `CUDA`
+* GPU: RTX 3050
+* `use_fast=True` → removed processor warning
+
+**Embedding flow**
+`Image → Processor → CUDA → CLIP → Normalize → NumPy`
+
+**Test Output**
+
+```text
+Embedding shape: (512,)
+Embedding dtype: float32
+First 5: [-0.09599709 0.01959033 0.02530392 0.00835529 -0.03173835]
+```
+
+## Dataset
+
+```text
+data/
+├── raw/        # 8 original shoe images
+└── processed/  # generated data
+```
+
+## similarity.py
+
+Started cosine similarity:
+
+* accepts two embeddings
+* converts to `float32`
+* calculates vector norms
+* checks for zero vectors
+
+Formula:
+`cos(A,B) = (A·B)/(||A|| ||B||)`
+
+**Next:** finish cosine calculation and test the 8 shoes.
