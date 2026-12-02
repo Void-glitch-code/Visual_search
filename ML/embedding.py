@@ -1,67 +1,66 @@
 from pathlib import Path
-from typing import Union
+from typing import Iterable, Union
 
 import numpy as np
 import torch
 from PIL import Image
 from transformers import CLIPModel, CLIPProcessor
 
+ImageInput = Union[str, Path, Image.Image]
+
 
 class CLIPEmbedder:
+    MODEL_NAME = "openai/clip-vit-base-patch32"
 
-    def __init__(self):
-        self.device = torch.device(
-            "cuda" if torch.cuda.is_available() else "cpu"
-        )
+    def __init__(self, model_name: str = MODEL_NAME):
+        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-        model_name = "openai/clip-vit-base-patch32"
-
-        self.processor = CLIPProcessor.from_pretrained(
-            model_name,
-            use_fast=True)
+        self.processor = CLIPProcessor.from_pretrained(model_name, use_fast=True)
         self.model = CLIPModel.from_pretrained(model_name)
-
         self.model.to(self.device)
         self.model.eval()
 
-    def encode_image(
-        self,
-        image: Union[str, Path, Image.Image]
-    ) -> np.ndarray:
+        self.dim: int = self.model.config.projection_dim  # 512 for ViT-B/32
 
+    @staticmethod
+    def _load(image: ImageInput) -> Image.Image:
         if isinstance(image, (str, Path)):
-            image = Image.open(image).convert("RGB")
+            image = Image.open(image)
+        elif not isinstance(image, Image.Image):
+            raise TypeError("image must be a path or PIL.Image.Image")
 
-        elif isinstance(image, Image.Image):
-            image = image.convert("RGB")
+        # Transparent PNGs become black under a plain convert("RGB"),
+        # which hurts product images. Composite on white instead.
+        if image.mode in ("RGBA", "LA") or (
+            image.mode == "P" and "transparency" in image.info
+        ):
+            image = image.convert("RGBA")
+            background = Image.new("RGBA", image.size, (255, 255, 255, 255))
+            image = Image.alpha_composite(background, image)
 
-        else:
-            raise TypeError(
-                "image must be a path or PIL.Image.Image"
-            )
+        return image.convert("RGB")
 
-        inputs = self.processor(
-            images=image,
-            return_tensors="pt"
-        )
+    def encode_images(
+        self, images: Iterable[ImageInput], batch_size: int = 32
+    ) -> np.ndarray:
+        """Return an (N, dim) float32 array of L2-normalized embeddings."""
+        images = list(images)
+        chunks = []
 
-        inputs = {
-            key: value.to(self.device)
-            for key, value in inputs.items()
-        }
+        for start in range(0, len(images), batch_size):
+            batch = [self._load(x) for x in images[start : start + batch_size]]
+            inputs = self.processor(images=batch, return_tensors="pt").to(self.device)
 
-        with torch.inference_mode():
-            features = self.model.get_image_features(**inputs)
+            with torch.inference_mode():
+                features = self.model.get_image_features(**inputs)
 
-        features = features / features.norm(
-            dim=-1,
-            keepdim=True
-        )
+            features = features / features.norm(dim=-1, keepdim=True)
+            chunks.append(features.cpu().numpy().astype(np.float32))
 
-        return (
-            features
-            .squeeze(0)
-            .cpu()
-            .numpy()
-            .astype(np.float32)
-        )
+        if not chunks:
+            return np.empty((0, self.dim), dtype=np.float32)
+        return np.concatenate(chunks)
+
+    def encode_image(self, image: ImageInput) -> np.ndarray:
+        """Return a (dim,) float32 L2-normalized embedding."""
+        return self.encode_images([image])[0]

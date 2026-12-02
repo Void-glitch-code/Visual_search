@@ -3,7 +3,7 @@ from pathlib import Path
 from embedding import CLIPEmbedder
 
 
-IMAGE_PATH = Path("../data/raw/image3.jpg")
+IMAGE_PATH = Path("data/raw/image3.jpg")
 
 
 embedder = CLIPEmbedder()
