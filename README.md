@@ -1,357 +1,138 @@
-Embedded System to search best similar results of images on the internet
-could be a contender for final year project may never get public who knows fuck this shit 
+# VisualSearch
 
+**A cross-web visual similarity search engine.** Upload an image and get back the most visually similar images from an indexed collection of web images, ranked by visual similarity rather than filenames or text.
 
------Plan------ will be edited later 
+---
 
+## Overview
 
-<h1>VisualSearch — Cross-Web Visual Similarity Search Engine</h1>
+Most image search relies on text: filenames, captions, or surrounding page content. VisualSearch works from the image itself. It converts every image into a numerical representation (an *embedding*) using a pretrained vision model, then finds the closest matches in vector space.
 
-1. Project Overview
+**Example:** upload a photo of a black Nike-style sneaker and VisualSearch returns visually similar sneakers: matching shapes, colors, and styles, along with the web page each image came from.
 
-VisualSearch is an image similarity search engine that lets a user upload an image and find visually similar images collected from the web.
+The project is an end-to-end retrieval system, not just a model demo. It covers image collection, embedding generation, vector storage, similarity search, a REST API, and a web interface.
 
-The core goal is to build a practical computer vision + search system, not just an image classifier.
+## Features
 
-Example
+- **Image-to-image search:** upload any image and retrieve its nearest visual neighbors
+- **Ranked results with similarity scores:** every result includes a cosine similarity score
+- **Source linking:** each result links back to the page it was collected from
+- **Configurable retrieval:** adjustable Top-K and similarity thresholds
+- **Category filtering:** narrow results to a category such as shoes, watches, or bags
+- **Duplicate suppression:** avoids returning identical or near-identical copies
+- **Model comparison:** CLIP and ResNet embeddings can be benchmarked against each other
 
-User uploads:
+## How It Works
 
-a picture of a black Nike-style sneaker
+VisualSearch has two pipelines that share the same embedding model: an **indexing pipeline** that builds the searchable collection, and a **query pipeline** that serves searches.
 
-VisualSearch should return:
+### Indexing pipeline
 
-visually similar sneakers
+```
+Image URL → Download → Validate → Resize / Normalize → Embedding → Store
+```
 
-similar colors/shapes
+Each indexed image is stored with its image URL, source page URL, category, dimensions, and embedding vector.
 
-similar product photos
+### Query pipeline
 
-related images from indexed web pages
+```
+Uploaded image → Preprocess → Embedding → Vector similarity search → Top-K results
+```
 
-The system should rank results by visual similarity, not by filename or text alone.
+### The core idea
 
-2. Main Objective
+An image is passed through a pretrained vision model (CLIP) to produce a fixed-length vector. Instead of comparing raw pixels, the system compares these vectors using cosine similarity:
 
-Build an end-to-end visual search pipeline:
+```
+cosine_similarity(A, B) = (A · B) / (‖A‖ ‖B‖)
+```
 
-User Image
-   ↓
-Image Preprocessing
-   ↓
-Feature / Embedding Extraction
-   ↓
-Vector Similarity Search
-   ↓
-Indexed Web Images
-   ↓
-Top-K Similar Images
-   ↓
-Results + Source Links
+where `A` is the query image embedding and `B` is a database image embedding. Higher values mean the images are closer in embedding space, and therefore more visually and semantically similar.
 
-The important ML concept is:
+CLIP is used as the primary model because its embeddings capture rich semantic relationships between images. ResNet serves as a baseline for comparison. No model is trained from scratch; the project builds the complete system around pretrained models.
 
-Convert images into numerical embeddings and compare those embeddings in vector space.
+## Architecture
 
-3. Planned Tech Stack
+```
+┌─────────────────────┐
+│      Frontend       │   HTML / CSS / JavaScript
+└──────────┬──────────┘
+           │ image upload
+           ▼
+┌─────────────────────┐
+│       FastAPI       │   REST API
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│ Image Preprocessing │   validate, convert to RGB, resize, normalize
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│ CLIP / ResNet Model │   image → embedding vector
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│    Vector Search    │   PostgreSQL + pgvector (FAISS for experiments)
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│ Ranked Image Results│   similarity score + source link
+└──────────┬──────────┘
+           ▼
+┌─────────────────────┐
+│       Frontend      │   result gallery
+└─────────────────────┘
+```
 
-Machine Learning / Computer Vision
+## Tech Stack
 
-Python
+| Layer | Technologies |
+|---|---|
+| Machine learning / CV | Python, PyTorch, OpenCLIP / CLIP, ResNet, NumPy, Pillow, OpenCV |
+| Backend | FastAPI, Pydantic, Uvicorn |
+| Data and search | PostgreSQL, pgvector (FAISS for experimentation) |
+| Image collection | Requests, BeautifulSoup |
+| Frontend | HTML, CSS, JavaScript |
+| Packaging | Docker |
 
-PyTorch
+## Data Model
 
-OpenCLIP / CLIP
+Images are stored in PostgreSQL with a pgvector column for the embedding.
 
-ResNet
-
-NumPy
-
-PIL
-
-OpenCV
-
-Backend
-
-FastAPI
-
-Pydantic
-
-Uvicorn
-
-Data / Search
-
-PostgreSQL
-
-pgvector
-
-Alternative for experimentation:
-
-FAISS
-
-Web Image Collection
-
-Requests
-
-BeautifulSoup
-
-Search/image-page scraping where permitted
-
-Image downloading and preprocessing
-
-Frontend
-
-Keep the first version simple.
-
-Preferred options:
-
-HTML
-
-CSS
-
-JavaScript
-
-The frontend should upload an image and display the ranked results.
-
-Deployment
-
-Possible later options:
-
-Docker
-
-Hugging Face Spaces
-
-Render / Railway / similar service
-
-Do not optimize deployment before the core ML search pipeline works.
-
-4. High-Level Architecture
-
-                  ┌─────────────────────┐
-                  │      Frontend       │
-                  │   HTML/CSS/JS       │
-                  └──────────┬──────────┘
-                             │
-                          Upload
-                             │
-                             ▼
-                  ┌─────────────────────┐
-                  │      FastAPI        │
-                  │     Backend         │
-                  └──────────┬──────────┘
-                             │
-                             ▼
-                  ┌─────────────────────┐
-                  │ Image Preprocessing │
-                  └──────────┬──────────┘
-                             │
-                             ▼
-                  ┌─────────────────────┐
-                  │ CLIP / ResNet Model │
-                  │   Image Embedding   │
-                  └──────────┬──────────┘
-                             │
-                             ▼
-                  ┌─────────────────────┐
-                  │   Vector Search     │
-                  │ pgvector / FAISS    │
-                  └──────────┬──────────┘
-                             │
-                             ▼
-                  ┌─────────────────────┐
-                  │ Ranked Image Results│
-                  └──────────┬──────────┘
-                             │
-                             ▼
-                  ┌─────────────────────┐
-                  │      Frontend       │
-                  │   Result Gallery    │
-                  └─────────────────────┘
-
-5. Core ML Idea
-
-Image Embeddings
-
-An image is passed through a pretrained vision model.
-
-Example:
-
-Image
-  ↓
-CLIP
-  ↓
-Embedding Vector
-
-Instead of comparing raw pixels, the system compares the semantic/visual representation produced by the model.
-
-For two embeddings:
-
-A = query image embedding
-B = database image embedding
-
-Use cosine similarity:
-
-cosine_similarity(A, B)
-=
-(A · B) / (||A|| ||B||)
-
-Higher similarity means the images are closer in embedding space.
-
-6. Why CLIP?
-
-CLIP is the primary model for the project because it produces powerful image representations and captures semantic relationships between images.
-
-The first production-style version should use:
-
-CLIP image embeddings + vector similarity search
-
-Do not train CLIP from scratch.
-
-The project is about building the complete system around a pretrained foundation model.
-
-7. ResNet
-
-ResNet should be used as a comparison/baseline rather than immediately replacing CLIP.
-
-Experiment:
-
-ResNet Embeddings
-        vs
-CLIP Embeddings
-
-Compare:
-
-visual quality
-
-retrieval accuracy
-
-inference speed
-
-embedding dimensions
-
-storage requirements
-
-The final implementation can keep CLIP as the primary model if it performs better.
-
-8. Dataset / Image Collection
-
-The system needs an image index.
-
-Initial dataset can be created by collecting images from public web pages.
-
-Suggested categories:
-
-shoes
-
-watches
-
-phones
-
-cars
-
-furniture
-
-clothing
-
-bags
-
-Start with a manageable dataset.
-
-Initial target
-
-1,000–5,000 images
-
-Do not start by trying to index the entire internet.
-
-9. Image Indexing Pipeline
-
-The indexing pipeline:
-
-Image URL
-   ↓
-Download Image
-   ↓
-Validate
-   ↓
-Resize / Normalize
-   ↓
-Generate CLIP Embedding
-   ↓
-Store:
-   - image URL
-   - source URL
-   - metadata
-   - embedding
-
-Example database record:
-
-image_id
-image_url
-source_url
-category
-width
-height
-embedding
-created_at
-
-10. Database Design
-
-Use PostgreSQL + pgvector for the main implementation.
-
-images
-
+```sql
 CREATE TABLE images (
-    id BIGSERIAL PRIMARY KEY,
-    image_url TEXT NOT NULL,
-    source_url TEXT,
-    category VARCHAR(100),
-    width INT,
-    height INT,
-    embedding VECTOR(...),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    id          BIGSERIAL PRIMARY KEY,
+    image_url   TEXT NOT NULL,
+    source_url  TEXT,
+    category    VARCHAR(100),
+    width       INT,
+    height      INT,
+    embedding   VECTOR(<dim>),   -- dimension matches the chosen model
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
+```
 
-The vector dimension must match the selected CLIP model.
+Nearest-neighbor lookup uses pgvector's cosine distance operator:
 
-Do not hard-code the dimension until the model is finalized.
-
-11. Vector Search
-
-Query flow:
-
-Uploaded Image
-      ↓
-Generate Query Embedding
-      ↓
-Vector similarity query
-      ↓
-Top K results
-
-Conceptually:
-
-SELECT
-    id,
-    image_url,
-    source_url
+```sql
+SELECT id, image_url, source_url
 FROM images
-ORDER BY embedding <=> query_embedding
+ORDER BY embedding <=> :query_embedding
 LIMIT 20;
+```
 
-The exact operator/index configuration depends on the chosen pgvector distance metric.
+## API
 
-12. API Design
+### `POST /search`
 
-POST /search
+Upload an image and receive the most similar indexed images.
 
-Upload an image and return similar images.
+**Request:** `multipart/form-data` with an `image` file.
 
-Request:
+**Response:**
 
-multipart/form-data
-image=<file>
-
-Response:
-
+```json
 {
   "query_image": "...",
   "results": [
@@ -362,36 +143,28 @@ Response:
     }
   ]
 }
+```
 
-POST /index
+### `POST /index`
 
-Add an image to the searchable database.
+Add an image to the searchable collection.
 
-Possible future use:
-
-POST /index
+```json
 {
-    image_url,
-    source_url,
-    category
+  "image_url": "...",
+  "source_url": "...",
+  "category": "shoes"
 }
+```
 
-GET /health
+### `GET /health`
 
-Basic API health check.
+Basic health check. Returns `{ "status": "ok" }`.
 
-Response:
+## Project Structure
 
-{
-  "status": "ok"
-}
-
-13. Backend Structure
-
-Suggested structure:
-
+```
 visualsearch/
-│
 ├── backend/
 │   ├── app/
 │   │   ├── main.py
@@ -406,517 +179,54 @@ visualsearch/
 │   │   └── database/
 │   │       ├── connection.py
 │   │       └── queries.py
-│   │
 │   └── requirements.txt
-│
 ├── frontend/
 │   ├── index.html
 │   ├── style.css
 │   └── script.js
-│
 ├── data/
 │   ├── raw/
 │   ├── processed/
 │   └── metadata/
-│
 ├── models/
-│
 ├── scripts/
 │   ├── scrape_images.py
 │   ├── build_index.py
 │   └── benchmark.py
-│
 ├── tests/
-│
 ├── Dockerfile
 ├── docker-compose.yml
-├── README.md
-└── plan.md
+└── README.md
+```
 
-14. Frontend
+## Evaluation
 
-The UI should remain simple.
+Retrieval quality is measured rather than judged by eye. A test set of query images with known similar images is used to compute:
 
-Main page
+- **Precision@K:** the fraction of the top K results that are relevant
+  `Precision@K = relevant results in top K / K`
+- **Query latency:** average time per search
+- **Indexing speed:** time to embed and store images
+- **Embedding size and storage:** dimensions and disk footprint per model
 
------------------------------------------
-             VisualSearch
------------------------------------------
+CLIP and ResNet are compared across these metrics, and across different K values and similarity thresholds.
 
-       Upload an image
+| Model | Images | Embedding Dim | Avg. Query Time | Precision@10 |
+|---|---|---|---|---|
+| ResNet | – | – | – | – |
+| CLIP | – | – | – | – |
 
-        [ Choose Image ]
+*Results are filled in from measured runs.*
 
-             [ Search ]
+## Responsible Data Collection
 
------------------------------------------
+Web images are collected only where permitted. The collection scripts are intended to respect each website's terms of service and `robots.txt`, as well as applicable laws. The index stores image URLs, source links, and embeddings so that results always point back to the original source.
 
- Results
- ----------------------------------------
- | IMG | IMG | IMG | IMG |
- |     |     |     |     |
- | 91% | 88% | 86% | 84% |
- ----------------------------------------
+## What This Project Demonstrates
 
-Each result should show:
-
-image
-
-similarity score
-
-source website
-
-clickable source link
-
-15. Preprocessing
-
-Basic pipeline:
-
-Input image
-    ↓
-Validate format
-    ↓
-Convert to RGB
-    ↓
-Resize according to model requirements
-    ↓
-Model-specific normalization
-    ↓
-Embedding generation
-
-Do not apply aggressive OpenCV transformations initially.
-
-The first version should preserve the original image as much as possible.
-
-16. Search Improvements
-
-After the basic system works, experiment with:
-
-A. Top-K retrieval
-
-Return:
-
-Top 5
-Top 10
-Top 20
-
-B. Similarity threshold
-
-Ignore results below a configurable similarity score.
-
-C. Category filtering
-
-Example:
-
-Search: shoe image
-
-Filter:
-[ shoes ]
-
-D. Duplicate removal
-
-Avoid returning the same image or near-identical copies repeatedly.
-
-E. Re-ranking
-
-Future improvement:
-
-CLIP retrieval
-      ↓
-Top 100
-      ↓
-Re-ranking
-      ↓
-Top 20
-
-17. Evaluation
-
-A visual search engine needs evaluation.
-
-Create a test set with known similar images.
-
-For example:
-
-Query image
- ├── Similar image A
- ├── Similar image B
- ├── Similar image C
- └── Unrelated images
-
-Measure:
-
-Precision@K
-
-How many of the top K results are relevant?
-
-Precision@K =
-relevant results in top K / K
-
-Also compare:
-
-CLIP vs ResNet
-
-different K values
-
-different similarity thresholds
-
-indexing speed
-
-query latency
-
-18. Benchmarking
-
-Record:
-
-Model:
-Embedding dimension:
-Dataset size:
-Index creation time:
-Average query time:
-Top-K:
-Precision@K:
-
-Example benchmark table:
-
-Model
-
-Images
-
-Query Time
-
-Precision@10
-
-ResNet
-
-1,000
-
-TBD
-
-TBD
-
-CLIP
-
-1,000
-
-TBD
-
-TBD
-
-Do not invent benchmark numbers. Fill these with actual measurements.
-
-19. Development Phases
-
-Phase 1 — ML Prototype
-
-Goal:
-
-Prove image similarity works.
-
-Tasks:
-
-install PyTorch
-
-load CLIP
-
-load sample images
-
-generate embeddings
-
-calculate cosine similarity
-
-return nearest images
-
-Deliverable:
-
-query image → similar local images
-
-Phase 2 — Local Vector Database
-
-Tasks:
-
-install PostgreSQL
-
-install pgvector
-
-create images table
-
-insert embeddings
-
-query nearest vectors
-
-Deliverable:
-
-image upload
-→ embedding
-→ PostgreSQL vector search
-→ results
-
-Phase 3 — Web Image Index
-
-Tasks:
-
-collect image URLs
-
-download images
-
-validate images
-
-generate embeddings
-
-store metadata
-
-build searchable index
-
-Deliverable:
-
-1,000+ searchable images
-
-Phase 4 — FastAPI
-
-Tasks:
-
-create FastAPI app
-
-/search
-
-/index
-
-/health
-
-validation
-
-error handling
-
-database integration
-
-Deliverable:
-
-REST API for visual search
-
-Phase 5 — Frontend
-
-Tasks:
-
-upload interface
-
-preview selected image
-
-send API request
-
-result gallery
-
-similarity scores
-
-source links
-
-Deliverable:
-
-Complete usable web application
-
-Phase 6 — Benchmarking
-
-Tasks:
-
-create evaluation queries
-
-compare CLIP vs ResNet
-
-measure latency
-
-calculate Precision@K
-
-analyze failure cases
-
-Deliverable:
-
-Actual ML evaluation + performance report
-
-Phase 7 — Deployment
-
-Only after the complete local version works.
-
-Potential stack:
-
-Frontend
-   ↓
-FastAPI
-   ↓
-PostgreSQL + pgvector
-   ↓
-Embedding Model
-
-Dockerize the backend and database.
-
-20. MVP Definition
-
-The project is considered complete when:
-
-User can upload an image
-
-Backend accepts the image
-
-CLIP generates its embedding
-
-Database contains indexed images
-
-Vector similarity search works
-
-Top-K similar images are returned
-
-Results display similarity scores
-
-Results contain source URLs
-
-FastAPI backend works
-
-Frontend works
-
-README explains architecture
-
-Benchmark results are included
-
-21. Stretch Goals
-
-Only work on these after the MVP.
-
-Visual + Text Search
-
-Allow:
-
-"black running shoes"
-
-alongside image search.
-
-CLIP makes this possible because it maps image and text representations into a shared space.
-
-Hybrid Search
-
-Combine:
-
-Visual similarity
-+
-Text relevance
-
-Image Deduplication
-
-Detect exact and near-duplicate images.
-
-Metadata Filtering
-
-Filter by:
-
-category
-
-website
-
-image dimensions
-
-confidence/similarity
-
-Scalable Vector Database
-
-Experiment with larger indexes and approximate nearest-neighbor search.
-
-22. What This Project Demonstrates
-
-This project should demonstrate actual engineering depth in:
-
-Computer Vision
-        +
-Deep Learning
-        +
-Embeddings
-        +
-Vector Databases
-        +
-Similarity Search
-        +
-FastAPI
-        +
-PostgreSQL
-        +
-Web Data Processing
-        +
-Frontend Integration
-        +
-Deployment
-
-The important part is the integration between these components.
-
-It should not become just:
-
-"I used CLIP to compare two images."
-
-The stronger project is:
-
-"I built an end-to-end visual retrieval system using image embeddings, vector search, web image indexing, FastAPI, PostgreSQL/pgvector, and a web interface."
-
-23. Resume-Level Description
-
-VisualSearch — Cross-Web Visual Similarity Search Engine
-
-Built an end-to-end visual search engine using CLIP image embeddings, PostgreSQL/pgvector, FastAPI, and a JavaScript frontend to retrieve visually similar images from a web-indexed image dataset. Implemented image preprocessing, embedding generation, vector similarity search, top-K retrieval, result ranking, and source linking, with ResNet vs CLIP benchmarking using retrieval metrics and latency measurements.
-
-24. Rules for the Project
-
-Build the ML core before the UI.
-
-Do not train a massive model from scratch.
-
-Do not start with millions of images.
-
-Measure performance instead of guessing.
-
-Keep the MVP small enough to finish.
-
-Only add advanced features after the basic search works.
-
-Use actual benchmark numbers in the final README.
-
-Respect website terms, robots policies, and applicable laws when collecting web images.
-
-25. Current Starting Point
-
-Start here:
-
-Step 1
-↓
-Set up Python environment
-
-Step 2
-↓
-Install PyTorch + CLIP
-
-Step 3
-↓
-Test embedding generation on 10–20 local images
-
-Step 4
-↓
-Implement cosine similarity
-
-Step 5
-↓
-Build a tiny local similarity search prototype
-
-Step 6
-↓
-Move embeddings into pgvector
-
-Step 7
-↓
-Build FastAPI
-
-Step 8
-↓
-Build image indexing pipeline
-
-Step 9
-↓
-Build frontend
-
-Step 10
-↓
-Benchmark + deploy
-
-Do not start scraping the web until local image retrieval is proven to work.-
+- Computer vision and deep learning with pretrained foundation models
+- Embedding-based retrieval and similarity search
+- Vector databases (PostgreSQL + pgvector)
+- Web data collection and image processing pipelines
+- REST API design with FastAPI
+- Frontend integration and end-to-end system design
