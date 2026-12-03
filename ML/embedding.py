@@ -25,17 +25,20 @@ class CLIPEmbedder:
     @staticmethod
     def _load(image: ImageInput) -> Image.Image:
         if isinstance(image, (str, Path)):
-            image = Image.open(image)
+            with Image.open(image) as img:
+                image = img.copy()
         elif not isinstance(image, Image.Image):
-            raise TypeError("image must be a path or PIL.Image.Image")
+            raise TypeError(
+                "image must be a path or PIL.Image.Image"
+            )
 
-        # Transparent PNGs become black under a plain convert("RGB"),
-        # which hurts product images. Composite on white instead.
         if image.mode in ("RGBA", "LA") or (
             image.mode == "P" and "transparency" in image.info
         ):
             image = image.convert("RGBA")
-            background = Image.new("RGBA", image.size, (255, 255, 255, 255))
+            background = Image.new(
+                "RGBA", image.size, (255, 255, 255, 255)
+            )
             image = Image.alpha_composite(background, image)
 
         return image.convert("RGB")
@@ -43,6 +46,8 @@ class CLIPEmbedder:
     def encode_images(
         self, images: Iterable[ImageInput], batch_size: int = 32
     ) -> np.ndarray:
+        if batch_size<=0:
+            raise ValueError("batch_size must be greater than zero")
         """Return an (N, dim) float32 array of L2-normalized embeddings."""
         images = list(images)
         chunks = []
@@ -54,7 +59,7 @@ class CLIPEmbedder:
             with torch.inference_mode():
                 features = self.model.get_image_features(**inputs)
 
-            features = features / features.norm(dim=-1, keepdim=True)
+            features = torch.nn.functional.normalize(features,p=2,dim=1)
             chunks.append(features.cpu().numpy().astype(np.float32))
 
         if not chunks:

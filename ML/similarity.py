@@ -16,6 +16,7 @@ EMB_FILE = PROCESSED_DIR / "embeddings.npy"
 PATHS_FILE = PROCESSED_DIR / "image_paths.json"
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
+DATASET_DIR=ROOT / "data" / "dataset" / "dataset"
 
 
 def list_images(raw_dir: Path = RAW_DIR) -> list[str]:
@@ -73,25 +74,23 @@ def search(
     return [(int(i), float(scores[i])) for i in top]
 
 
+def extract_metadata(image_path: Path, dataset_root: Path) -> dict:
+    relative_path = image_path.relative_to(dataset_root)
+    parts = relative_path.parts
+
+    return {
+        "image_path": relative_path.as_posix(),
+        "category": parts[0] if len(parts) > 0 else None,
+        "subcategory": parts[1] if len(parts) > 1 else None,
+        "brand": parts[2] if len(parts) > 2 else None,
+    }
+
 if __name__ == "__main__":
-    embedder = CLIPEmbedder()
-    paths, matrix = load_or_build_index(embedder)
+    sample = next(DATASET_DIR.rglob("*.jpg"))
 
-    if len(sys.argv) > 1:
-        query_path = Path(sys.argv[1])
-    else:
-        query_path = RAW_DIR / paths[0]  # demo: first image in the dataset
-    k = int(sys.argv[2]) if len(sys.argv) > 2 else 5
+    metadata = extract_metadata(sample, DATASET_DIR)
 
-    # If the query is itself in the dataset, drop it from its own results.
-    exclude = None
-    try:
-        rel = query_path.resolve().relative_to(RAW_DIR.resolve()).as_posix()
-        exclude = paths.index(rel) if rel in paths else None
-    except ValueError:
-        pass
+    print("\nSample image metadata:")
+    print(json.dumps(metadata, indent=4))
 
-    query_vec = embedder.encode_image(query_path)
-    print(f"\nQuery: {query_path}  |  indexed: {len(paths)} images\n")
-    for idx, score in search(query_vec, matrix, k, exclude):
-        print(f"{score:.3f}  {paths[idx]}")
+
