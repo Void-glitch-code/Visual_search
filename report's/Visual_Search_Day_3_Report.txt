@@ -1,0 +1,105 @@
+VISUAL SEARCH SYSTEM — DAY 3 DAILY TASK REPORT
+Date: 04 December 2026
+
+1. OBJECTIVE
+Evaluate the pretrained CLIP baseline on a controlled, balanced 500-image subset and test whether letterbox preprocessing improves retrieval consistency.
+
+2. EXPERIMENT DATASET
+- Dataset: UT Zappos50K
+- Experiment subset: 500 images
+- Category distribution:
+  - Boots: 125
+  - Sandals: 125
+  - Shoes: 125
+  - Slippers: 125
+- Embedding dimension: 512
+- Embedding dtype: float32
+- Sampling seed: 42
+- Dataset artifacts:
+  - data/processed/embeddings_500.npy
+  - data/processed/image_paths_500.json
+  - data/processed/metadata_500.json
+
+The 500-image index was checked for alignment, normalization, and category balance.
+
+3. EXPERIMENT A — STANDARD CLIP BASELINE
+Evaluation setup:
+- Model: openai/clip-vit-base-patch32
+- Retrieval method: cosine similarity using normalized embeddings
+- Queries: 20 total, with 5 selected from each category
+- Results: Top-5 and Top-10
+- Query image excluded from its own results
+- Same query set and retrieval logic used for the preprocessing comparison
+
+Results:
+
+Metric                  Top-5       Top-10
+Category consistency    75.0%       72.5%
+Subcategory consistency 63.0%       60.0%
+Brand consistency        4.0%        2.5%
+
+Output:
+- data/processed/baseline_500_results.json
+
+4. EXPERIMENT B — LETTERBOX PREPROCESSING
+Method:
+Images were resized while preserving their aspect ratio, then padded with a white background to produce 224 × 224 images. These square images were passed through the same CLIP embedding pipeline.
+
+The experiment used the same 500-image set, 20 queries, Top-K settings, and query-exclusion logic as the standard baseline.
+
+Results:
+
+Metric                  Top-5       Top-10
+Category consistency    77.0%       73.0%
+Subcategory consistency 63.0%       59.0%
+Brand consistency        7.0%        4.0%
+
+Output:
+- data/processed/embeddings_500_letterbox.npy
+- data/processed/letterbox_500_results.json
+
+5. COMPARISON AND INTERPRETATION
+- Letterbox preprocessing produced a small increase in category consistency: 75.0% to 77.0% at Top-5, and 72.5% to 73.0% at Top-10.
+- Subcategory consistency was unchanged at Top-5 and slightly lower at Top-10.
+- Brand consistency increased slightly, but remained low.
+- The results do not establish a clear overall winner.
+- These figures measure metadata consistency among retrieved images. They are not equivalent to human-verified visual precision or proof that two images are visually similar.
+- This is a self-index retrieval experiment: query images are drawn from the indexed subset and excluded from their own result lists. It is not an unseen-query generalisation evaluation.
+- Visual inspection of selected retrieval grids was carried out; the inspected results appeared acceptable. The 20-query set was not formally annotated with complete human relevance labels.
+
+6. DECISION
+- Keep standard CLIP preprocessing as the default baseline.
+- Retain letterbox preprocessing as an experimental alternative.
+- Do not replace or overwrite the full 50,025-image index.
+- Current evidence does not justify fine-tuning the model.
+- A separate centre-crop experiment is unnecessary for this comparison because the standard CLIPProcessor path already applies its standard resize/centre-crop preprocessing.
+
+7. TESTING AND VALIDATION
+Previously completed project tests:
+- Embedding tests: 4 passed.
+- Similarity tests: 4 passed.
+- Total: 8/8 passed.
+
+The 500-image experiment artifacts were retained separately from the original small index and the full dataset index.
+
+8. DAY 3 STATUS
+Completed:
+- Prepared and validated the balanced 500-image subset.
+- Ran the standard CLIP baseline evaluation.
+- Ran the letterbox preprocessing experiment.
+- Compared category, subcategory, and brand consistency metrics.
+- Reviewed selected retrieval visualizations.
+- Recorded the preprocessing decision and retained experiment outputs.
+
+9. NEXT — DAY 4 (05 DECEMBER 2026)
+Planned PostgreSQL + pgvector integration:
+1. Verify that the existing Docker container, visual-search-db, is running.
+2. Verify PostgreSQL connectivity and the installed pgvector extension.
+3. Check whether the image_embeddings table exists; create it only if it does not.
+4. Connect the Python project to PostgreSQL.
+5. Insert a small test batch of embeddings and metadata.
+6. Verify stored vectors and run a cosine-similarity query in PostgreSQL.
+
+Do not recreate the existing database container or regenerate the full embedding index as part of these checks.
+
+END OF REPORT

@@ -1,0 +1,124 @@
+VISUAL SEARCH SYSTEM DAILY TASK REPORT — DAY 2 Date: 03 December 2026
+
+1.  OBJECTIVE Integrate the UT Zappos50K footwear dataset into the
+    Visual Search System, generate CLIP image embeddings for the full
+    dataset, and establish an initial retrieval evaluation baseline.
+
+2.  DATASET INTEGRATION
+
+-   Dataset: UT Zappos50K
+-   Dataset location: data/dataset/dataset/
+-   Total images discovered and processed: 50,025
+-   Categories:
+    -   Shoes: 30,169
+    -   Boots: 12,832
+    -   Sandals: 5,741
+    -   Slippers: 1,283
+-   Metadata extracted from directory structure:
+    -   Category
+    -   Subcategory
+    -   Brand
+
+3.  FULL-SCALE EMBEDDING GENERATION
+
+-   Model: OpenAI CLIP ViT-B/32 (openai/clip-vit-base-patch32)
+-   Embedding dimension: 512
+-   Embedding data type: float32
+-   Embeddings were generated in batches and stored for later retrieval.
+-   Full index output:
+    -   data/processed/embeddings_full.npy
+    -   data/processed/image_paths_full.json
+    -   data/processed/metadata_full.json
+-   Final generation output:
+    -   Embedding shape: (50,025, 512)
+    -   Valid images: 50,025
+    -   Metadata records: 50,025
+
+4.  DATA VALIDATION All validation checks passed:
+
+-   Embedding shape: (50,025, 512)
+-   Data type: float32
+-   Paths and metadata aligned: True
+-   Embeddings contain only finite values: True
+-   Embeddings are L2-normalized: True
+-   Image paths are unique: True
+-   Category counts match the discovered dataset distribution.
+
+5.  RETRIEVAL EVALUATION
+
+-   Implemented a retrieval evaluation script.
+-   Selected 20 query images: 5 from each of the four categories.
+-   Retrieved the Top-10 nearest images for each query using cosine
+    similarity.
+-   Excluded each query image from its own retrieval results.
+-   Saved results to: data/processed/retrieval_evaluation.json
+-   Generated visual evaluation grids for all 20 queries:
+    data/processed/evaluation_grids/
+
+6.  AUTOMATED METADATA CONSISTENCY RESULTS
+
+Top-5 (100 retrieved results): - Category consistency: 94/100 (94.00%) -
+Subcategory consistency: 86/100 (86.00%) - Brand consistency: 42/100
+(42.00%)
+
+Top-10 (200 retrieved results): - Category consistency: 181/200
+(90.50%) - Subcategory consistency: 160/200 (80.00%) - Brand
+consistency: 63/200 (31.50%)
+
+Interpretation: - Category and subcategory consistency are strong in
+this initial 20-query experiment. - Lower brand consistency is not
+automatically a retrieval failure because the objective is visual
+similarity, not same-brand retrieval. - These figures measure metadata
+consistency, not human-judged visual relevance or Precision@K.
+
+7.  INITIAL VISUAL INSPECTION Five visual grids were inspected: queries
+    6, 10, 14, 16 and 20.
+
+-   Several retrieved products were visually similar despite belonging
+    to different metadata categories.
+-   Some cross-category results were weaker matches.
+-   Query 20 showed more mixed retrieval results than the other
+    inspected examples.
+-   Preliminary manual judgments across these five queries gave 19
+    relevant results out of 25 (76% provisional Precision@5).
+-   This is a small, subjective sample and must not be treated as a
+    representative overall performance metric.
+-   Manual inspection of the remaining 15 queries is pending.
+
+8.  FILES AND ARTIFACTS CREATED
+
+-   ML/build_full_index.py
+-   ML/evaluate_retrieval.py
+-   ML/visualize_retrieval.py
+-   ML/analyze_retrieval.py
+-   data/processed/embeddings_full.npy
+-   data/processed/image_paths_full.json
+-   data/processed/metadata_full.json
+-   data/processed/retrieval_evaluation.json
+-   data/processed/evaluation_grids/
+
+9.  DAY 2 COMPLETION STATUS
+
+Completed: - UT Zappos50K dataset integration. - Full-dataset CLIP
+embedding generation. - Metadata extraction. - Embedding and index
+validation. - 20-query retrieval experiment. - Top-5 and Top-10
+retrieval result generation. - Visual evaluation grid generation. -
+Automated category, subcategory and brand consistency analysis.
+
+Pending: - Human relevance inspection of the remaining 15 query grids. -
+Consolidated human-judged relevance metrics. - Final failure-case
+analysis.
+
+10. CONCLUSION The full UT Zappos50K dataset has been indexed
+    successfully using CLIP ViT-B/32, producing 50,025 normalized
+    512-dimensional embeddings. Automated metadata consistency is 94.00%
+    at Top-5 and 90.50% at Top-10 for the 20-query evaluation sample.
+    The retrieval pipeline and evaluation artifacts are in place. Human
+    relevance evaluation remains incomplete and will continue
+    independently.
+
+NEXT: DAY 3 — MODEL EVALUATION AND IMPROVEMENT The next phase will
+establish a controlled baseline on the balanced 500-image subset, test
+preprocessing variations, compare retrieval behaviour across categories,
+and determine whether changes improve performance. The full 50,025-image
+baseline index should remain unchanged.
