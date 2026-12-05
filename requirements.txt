@@ -8,3 +8,4 @@ groq
 python-dotenv
 pytest 
 matplotlib
+psycopg[binary]
