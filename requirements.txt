@@ -9,3 +9,5 @@ python-dotenv
 pytest 
 matplotlib
 psycopg[binary]
+uvicorn[standard]
+fastapi
