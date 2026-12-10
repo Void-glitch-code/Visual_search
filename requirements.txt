@@ -11,3 +11,4 @@ matplotlib
 psycopg[binary]
 uvicorn[standard]
 fastapi
+python-multipart
