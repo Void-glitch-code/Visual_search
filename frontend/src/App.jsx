@@ -24,18 +24,13 @@ function App() {
   const [error, setError] = useState("");
   const [searched, setSearched] = useState(false);
   const inputRef = useRef(null);
+  const previewUrlRef = useRef(null);
 
   useEffect(() => {
-    if (!file) {
-      setPreview(null);
-      return;
-    }
-
-    const objectUrl = URL.createObjectURL(file);
-    setPreview(objectUrl);
-
-    return () => URL.revokeObjectURL(objectUrl);
-  }, [file]);
+    return () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    };
+  }, []);
 
   const selectFile = (selectedFile) => {
     if (!selectedFile) return;
@@ -50,6 +45,9 @@ function App() {
       return;
     }
 
+    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    previewUrlRef.current = URL.createObjectURL(selectedFile);
+    setPreview(previewUrlRef.current);
     setFile(selectedFile);
     setResults([]);
     setError("");
@@ -102,6 +100,11 @@ function App() {
   };
 
   const clearSearch = () => {
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    setPreview(null);
     setFile(null);
     setResults([]);
     setError("");
