@@ -13,6 +13,13 @@ A CLIP-powered visual similarity search engine for footwear. Upload a footwear i
 5. FastAPI returns result metadata, similarity scores, and image URLs.
 6. React displays the actual retrieved dataset images.
 
+## System Architecture
+
+<img width="1774" height="887" alt="Visual Search System Architecture" src="https://github.com/user-attachments/assets/62b1efb0-dabe-4e2c-8d19-556ee56d10c5" />
+The system uses CLIP embeddings and PostgreSQL with pgvector
+to retrieve visually similar footwear images from a dataset
+of 50,025 images.   
+
 This is an **image retrieval system**, not an e-commerce application. Retailer links, prices, carts, and purchasing are not implemented.
 
 ## Architecture
