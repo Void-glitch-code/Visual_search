@@ -36,3 +36,20 @@ def get_database_config():
         "password": os.getenv("DB_PASSWORD"),
         "connect_timeout": 5,
     }
+
+
+def get_redis_config():
+    """Return validated Redis connection settings."""
+
+    redis_url = os.getenv("REDIS_URL")
+
+    if not redis_url:
+        raise RuntimeError("Missing environment variable: REDIS_URL")
+
+    return {
+        "url": redis_url,
+        "socket_connect_timeout": 5,
+        "socket_timeout": 5,
+        "health_check_interval": 30,
+    }
+    

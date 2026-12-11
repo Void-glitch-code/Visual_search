@@ -35,7 +35,7 @@ Thumbs.db
 data/raw/
 data/processed/
 data/dataset/
-tests/
+tests
 
 # IMPORTANT NOTES 
 ML/notes/
