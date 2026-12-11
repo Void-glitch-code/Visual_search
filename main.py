@@ -12,6 +12,7 @@ from starlette.concurrency import run_in_threadpool
 
 from ML.embedding import CLIPEmbedder
 from database.retrieval import search_similar_images
+from database.redis_client import connect_redis, close_redis
 
 
 # --------------------------------------------------
@@ -154,19 +155,34 @@ def get_embedder():
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("Loading CLIP model...")
-
-    app.state.embedder = CLIPEmbedder()
-
-    print(
-        f"CLIP loaded successfully on "
-        f"{app.state.embedder.device}"
-    )
-
-    yield
-
-    print("Shutting down Visual Search API...")
     app.state.embedder = None
+
+    # Redis is mandatory: don't start without rate-limit infrastructure.
+    print("Connecting to Redis...")
+    await connect_redis()
+    print("Redis connected successfully.")
+
+    try:
+        print("Loading CLIP model...")
+
+        app.state.embedder = CLIPEmbedder()
+
+        print(
+            f"CLIP loaded successfully on "
+            f"{app.state.embedder.device}"
+        )
+
+        yield
+
+    finally:
+        print("Shutting down Visual Search API...")
+
+        app.state.embedder = None
+        await close_redis()
+
+        print("Redis connection closed.")
+
+
 
 
 # --------------------------------------------------

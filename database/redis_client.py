@@ -12,7 +12,7 @@ async def connect_redis() -> None:
 
     config = get_redis_config()
 
-    redis_client = redis.Redis.from_url(
+    client = redis.Redis.from_url(
         config["url"],
         encoding="utf-8",
         decode_responses=True,
@@ -21,7 +21,13 @@ async def connect_redis() -> None:
         health_check_interval=config["health_check_interval"],
     )
 
-    await redis_client.ping()
+    try:
+        await client.ping()
+        redis_client = client
+    except Exception:
+        await client.aclose()
+        redis_client = None
+        raise
 
 
 async def close_redis() -> None:
