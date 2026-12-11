@@ -89,6 +89,10 @@ data/processed/
 
 The full index has already been generated and migrated. Do not regenerate it during normal application startup.
 
+## UI<V1>
+<img width="1907" height="905" alt="Screenshot 2026-12-11 205234" src="https://github.com/user-attachments/assets/1228c912-eda6-4d3d-8b5b-e5c15aea2514" />
+
+
 ## Repository layout
 
 Representative project layout; local frontend and test filenames may differ.
