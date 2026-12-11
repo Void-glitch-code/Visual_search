@@ -1,4 +1,6 @@
 # Visual Search System
+<img width="846" height="629" alt="PutKLtuzrDe0HcFm03ewYtgbWdEV8J-XDJMmOqe5_KXO_XeMxY70djsFWoY6d0hdd8dCGFvyvIE47USNUdUNHVbtGcdZbfB5FbDve_yrHByRTMZkUAf5_bXf53lOpxF46Rjq2Q1lRhvhDBnPW-f9wURwu20CGgZPCXc4Autj0r-RsUdPMlDS7bC7_F0RGzPD" src="https://github.com/user-attachments/assets/2bb1ad95-52ea-468c-9d8e-1a41217f0356" />
+
 
 A CLIP-powered visual similarity search engine for footwear. Upload a footwear image and retrieve visually similar images from a 50,025-image dataset using deep image embeddings and approximate nearest-neighbour search.
 
