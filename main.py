@@ -289,7 +289,6 @@ async def search_images(
 # --------------------------------------------------
 # Dataset image serving endpoint
 # --------------------------------------------------
-
 @app.get("/api/v1/images/{image_path:path}")
 async def get_dataset_image(image_path: str):
 
@@ -302,6 +301,13 @@ async def get_dataset_image(image_path: str):
             detail="Invalid image path."
         )
 
+    # Restrict supported image formats BEFORE checking existence
+    if requested_path.suffix.lower() not in ALLOWED_EXTENSIONS:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported image format."
+        )
+
     # Check file existence
     if not requested_path.is_file():
         raise HTTPException(
@@ -309,11 +315,6 @@ async def get_dataset_image(image_path: str):
             detail="Image not found."
         )
 
-    # Restrict supported image formats
-    if requested_path.suffix.lower() not in ALLOWED_EXTENSIONS:
-        raise HTTPException(
-            status_code=400,
-            detail="Unsupported image format."
-        )
-
     return FileResponse(requested_path)
+
+
