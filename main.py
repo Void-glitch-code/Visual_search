@@ -1,21 +1,22 @@
 
 from contextlib import asynccontextmanager
-
-from fastapi import FastAPI
-
-from ML.embedding import CLIPEmbedder
 from io import BytesIO
+from pathlib import Path
+from urllib.parse import quote
 
-from fastapi import File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
-from fastapi import Query
 
+from ML.embedding import CLIPEmbedder
 from database.retrieval import search_similar_images
-from pathlib import Path
-from fastapi.responses import FileResponse
-from urllib.parse import quote
-from fastapi.middleware.cors import CORSMiddleware
+
+
+# --------------------------------------------------
+# Configuration
+# --------------------------------------------------
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -23,6 +24,133 @@ DATASET_ROOT = (
     BASE_DIR / "data" / "dataset" / "dataset"
 ).resolve()
 
+MAX_UPLOAD_SIZE = 10 * 1024 * 1024
+MAX_IMAGE_PIXELS = 20_000_000
+
+ALLOWED_MIME_TYPES = {
+    "image/jpeg",
+    "image/png",
+    "image/webp",
+}
+MIME_FORMAT_MAP = {
+    "image/jpeg": "JPEG",
+    "image/png": "PNG",
+    "image/webp": "WEBP",
+}
+
+ALLOWED_EXTENSIONS = {
+    ".jpg",
+    ".jpeg",
+    ".png",
+    ".webp",
+}
+
+
+# --------------------------------------------------
+# Image validation
+# --------------------------------------------------
+
+def validate_image(
+    contents: bytes,
+    declared_content_type: str
+) -> Image.Image:
+    """
+    Validate actual image format, integrity and dimensions.
+    Return a decoded RGB image.
+    """
+
+    try:
+        # Open and inspect the actual image format
+        image = Image.open(BytesIO(contents))
+
+        actual_format = image.format
+        expected_format = MIME_FORMAT_MAP.get(declared_content_type)
+
+        # Verify declared MIME against decoded image format
+        if actual_format != expected_format:
+            raise HTTPException(
+                status_code=400,
+                detail="Declared file type does not match actual image format."
+            )
+
+        # Prevent excessively large decoded images
+        if image.width * image.height > MAX_IMAGE_PIXELS:
+            raise HTTPException(
+                status_code=413,
+                detail="Image dimensions are too large."
+            )
+
+        # Verify image integrity
+        image.verify()
+
+        # Reopen because verify() invalidates the image object
+        image = Image.open(BytesIO(contents))
+
+        image.load()
+
+        if image.width * image.height > MAX_IMAGE_PIXELS:
+            raise HTTPException(
+                status_code=413,
+                detail="Image dimensions are too large."
+            )
+
+        return image.convert("RGB")
+
+    except Image.DecompressionBombError:
+        raise HTTPException(
+            status_code=413,
+            detail="Image dimensions are too large."
+        )
+
+    except (UnidentifiedImageError, OSError):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid or corrupted image."
+        )
+
+
+
+async def read_and_validate_upload(file: UploadFile) -> Image.Image:
+    """
+    Validate declared MIME type, file size and image contents.
+    """
+
+    if file.content_type not in ALLOWED_MIME_TYPES:
+        raise HTTPException(
+            status_code=400,
+            detail="Only JPEG, PNG and WebP images are supported."
+        )
+
+    contents = await file.read(MAX_UPLOAD_SIZE + 1)
+
+    if len(contents) > MAX_UPLOAD_SIZE:
+        raise HTTPException(
+            status_code=413,
+            detail="Image size must not exceed 10 MB."
+        )
+
+    return validate_image(contents,file.content_type)
+
+
+def get_embedder():
+    """
+    Retrieve the loaded CLIP model or return HTTP 503.
+    """
+
+    embedder = getattr(app.state, "embedder", None)
+
+    if embedder is None:
+        raise HTTPException(
+            status_code=503,
+            detail="CLIP model is not available."
+        )
+
+    return embedder
+
+
+# --------------------------------------------------
+# Application lifespan
+# --------------------------------------------------
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -30,13 +158,20 @@ async def lifespan(app: FastAPI):
 
     app.state.embedder = CLIPEmbedder()
 
-    print(f"CLIP loaded successfully on {app.state.embedder.device}")
+    print(
+        f"CLIP loaded successfully on "
+        f"{app.state.embedder.device}"
+    )
 
     yield
 
     print("Shutting down Visual Search API...")
     app.state.embedder = None
 
+
+# --------------------------------------------------
+# FastAPI application
+# --------------------------------------------------
 
 app = FastAPI(
     title="Visual Search API",
@@ -45,14 +180,23 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+# --------------------------------------------------
+# CORS configuration
+# --------------------------------------------------
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type"],
 )
 
+
+# --------------------------------------------------
+# Basic endpoints
+# --------------------------------------------------
 
 @app.get("/")
 def root():
@@ -72,35 +216,18 @@ def health_check():
         "model_loaded": embedder is not None,
         "device": str(embedder.device) if embedder else None,
     }
+
+
+# --------------------------------------------------
+# Embedding endpoint
+# --------------------------------------------------
+
 @app.post("/api/v1/embed")
 async def generate_embedding(file: UploadFile = File(...)):
-    if file.content_type not in ["image/jpeg", "image/png", "image/webp"]:
-        raise HTTPException(
-            status_code=400,
-            detail="Only JPEG, PNG and WebP images are supported."
-        )
 
-    contents = await file.read(10 * 1024 * 1024 + 1)
+    image = await read_and_validate_upload(file)
 
-    if len(contents) > 10 * 1024 * 1024:
-        raise HTTPException(
-            status_code=413,
-            detail="Image size must not exceed 10 MB."
-        )
-
-    try:
-        image = Image.open(BytesIO(contents))
-        image.verify()
-
-        image = Image.open(BytesIO(contents)).convert("RGB")
-
-    except (UnidentifiedImageError, OSError):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid or corrupted image."
-        )
-
-    embedder = app.state.embedder
+    embedder = get_embedder()
 
     embedding = await run_in_threadpool(
         embedder.encode_image,
@@ -111,56 +238,23 @@ async def generate_embedding(file: UploadFile = File(...)):
         "status": "success",
         "message": "Image embedded successfully",
         "dimension": int(embedding.shape[0]),
-        "device": str(embedder.device)
+        "device": str(embedder.device),
     }
 
+
+# --------------------------------------------------
+# Image search endpoint
+# --------------------------------------------------
 
 @app.post("/api/v1/search")
 async def search_images(
     file: UploadFile = File(...),
-    top_k: int = Query(default=10, ge=1, le=50)
+    top_k: int = Query(default=10, ge=1, le=50),
 ):
-    # Validate uploaded file type
-    if file.content_type not in [
-        "image/jpeg",
-        "image/png",
-        "image/webp"
-    ]:
-        raise HTTPException(
-            status_code=400,
-            detail="Only JPEG, PNG and WebP images are supported."
-        )
 
-    # Enforce 10 MB upload limit
-    contents = await file.read(10 * 1024 * 1024 + 1)
+    image = await read_and_validate_upload(file)
 
-    if len(contents) > 10 * 1024 * 1024:
-        raise HTTPException(
-            status_code=413,
-            detail="Image size must not exceed 10 MB."
-        )
-
-    # Validate and decode image
-    try:
-        image = Image.open(BytesIO(contents))
-        image.verify()
-
-        image = Image.open(BytesIO(contents)).convert("RGB")
-
-    except (UnidentifiedImageError, OSError):
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid or corrupted image."
-        )
-
-    # Retrieve loaded CLIP model
-    embedder = app.state.embedder
-
-    if embedder is None:
-        raise HTTPException(
-            status_code=503,
-            detail="CLIP model is not available."
-        )
+    embedder = get_embedder()
 
     # Generate CLIP embedding
     embedding = await run_in_threadpool(
@@ -174,29 +268,32 @@ async def search_images(
         embedding,
         top_k
     )
+
     for result in results:
         result["image_url"] = (
-        "/api/v1/images/" + quote(result["image_path"], safe="/")
-    )
+            "/api/v1/images/"
+            + quote(result["image_path"], safe="/")
+        )
 
     return {
-    "status": "success",
-    "query": {
-        "filename": file.filename,
-        "embedding_dimension": int(embedding.shape[0])
-    },
-    "total_results": len(results),
-    "results": results
-}
+        "status": "success",
+        "query": {
+            "filename": file.filename,
+            "embedding_dimension": int(embedding.shape[0]),
+        },
+        "total_results": len(results),
+        "results": results,
+    }
+
+
+# --------------------------------------------------
+# Dataset image serving endpoint
+# --------------------------------------------------
 
 @app.get("/api/v1/images/{image_path:path}")
 async def get_dataset_image(image_path: str):
 
     requested_path = (DATASET_ROOT / image_path).resolve()
-    print("DATASET_ROOT:", DATASET_ROOT)
-    print("IMAGE_PATH:", repr(image_path))
-    print("RESOLVED_PATH:", requested_path)
-    print("FILE_EXISTS:", requested_path.is_file())
 
     # Prevent directory traversal
     if not requested_path.is_relative_to(DATASET_ROOT):
@@ -213,13 +310,10 @@ async def get_dataset_image(image_path: str):
         )
 
     # Restrict supported image formats
-    allowed_extensions = {".jpg", ".jpeg", ".png", ".webp"}
-
-    if requested_path.suffix.lower() not in allowed_extensions:
+    if requested_path.suffix.lower() not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
             detail="Unsupported image format."
         )
 
-    return FileResponse(requested_path)    
-    
+    return FileResponse(requested_path)

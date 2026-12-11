@@ -15,7 +15,7 @@ class CLIPEmbedder:
     def __init__(self, model_name: str = MODEL_NAME):
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
-        self.processor = CLIPProcessor.from_pretrained(model_name, use_fast=True)
+        self.processor = CLIPProcessor.from_pretrained(model_name, use_fast=False)
         self.model = CLIPModel.from_pretrained(model_name)
         self.model.to(self.device)
         self.model.eval()
@@ -69,3 +69,40 @@ class CLIPEmbedder:
     def encode_image(self, image: ImageInput) -> np.ndarray:
         """Return a (dim,) float32 L2-normalized embedding."""
         return self.encode_images([image])[0]
+    
+    def compare_text(self, image: ImageInput, prompts: list[str]) -> np.ndarray:
+    
+
+        if not prompts:
+            raise ValueError("At least one text prompt is required.")
+
+        image = self._load(image)
+
+        image_inputs = self.processor(
+        images=image,
+        return_tensors="pt"
+        ).to(self.device)
+
+        text_inputs = self.processor(
+        text=prompts,
+        return_tensors="pt",
+        padding=True,
+        truncation=True
+    ).to(self.device)
+
+        with torch.inference_mode():
+            image_features = self.model.get_image_features(**image_inputs)
+            text_features = self.model.get_text_features(**text_inputs)
+
+        image_features = torch.nn.functional.normalize(
+        image_features, p=2, dim=1
+    )
+
+        text_features = torch.nn.functional.normalize(
+        text_features, p=2, dim=1
+    )
+
+        similarities = image_features @ text_features.T
+
+        return similarities.cpu().numpy()[0]
+    
