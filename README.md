@@ -1,4 +1,6 @@
 # Visual Search System
+<img width="846" height="629" alt="PutKLtuzrDe0HcFm03ewYtgbWdEV8J-XDJMmOqe5_KXO_XeMxY70djsFWoY6d0hdd8dCGFvyvIE47USNUdUNHVbtGcdZbfB5FbDve_yrHByRTMZkUAf5_bXf53lOpxF46Rjq2Q1lRhvhDBnPW-f9wURwu20CGgZPCXc4Autj0r-RsUdPMlDS7bC7_F0RGzPD" src="https://github.com/user-attachments/assets/2bb1ad95-52ea-468c-9d8e-1a41217f0356" />
+
 
 A CLIP-powered visual similarity search engine for footwear. Upload a footwear image and retrieve visually similar images from a 50,025-image dataset using deep image embeddings and approximate nearest-neighbour search.
 
@@ -12,6 +14,13 @@ A CLIP-powered visual similarity search engine for footwear. Upload a footwear i
 4. PostgreSQL/pgvector retrieves nearest neighbours using cosine distance and HNSW.
 5. FastAPI returns result metadata, similarity scores, and image URLs.
 6. React displays the actual retrieved dataset images.
+
+## System Architecture
+
+<img width="1774" height="887" alt="Visual Search System Architecture" src="https://github.com/user-attachments/assets/62b1efb0-dabe-4e2c-8d19-556ee56d10c5" />
+The system uses CLIP embeddings and PostgreSQL with pgvector
+to retrieve visually similar footwear images from a dataset
+of 50,025 images.   
 
 This is an **image retrieval system**, not an e-commerce application. Retailer links, prices, carts, and purchasing are not implemented.
 
@@ -79,6 +88,10 @@ data/processed/
 ```
 
 The full index has already been generated and migrated. Do not regenerate it during normal application startup.
+
+## UI (VERSION 1)
+<img width="1907" height="905" alt="Screenshot 2026-12-11 205234" src="https://github.com/user-attachments/assets/1228c912-eda6-4d3d-8b5b-e5c15aea2514" />
+
 
 ## Repository layout
 
