@@ -13,6 +13,8 @@ from starlette.concurrency import run_in_threadpool
 from ML.embedding import CLIPEmbedder
 from database.retrieval import search_similar_images
 from database.redis_client import connect_redis, close_redis
+from security.algorithms.leaky_bucket import enforce_leaky_bucket
+from fastapi import Request
 
 
 # --------------------------------------------------
@@ -238,8 +240,26 @@ def health_check():
 # Embedding endpoint
 # --------------------------------------------------
 
+
 @app.post("/api/v1/embed")
-async def generate_embedding(file: UploadFile = File(...)):
+async def generate_embedding(
+    request: Request,
+    file: UploadFile = File(...),
+):
+    client_ip = request.client.host if request.client else None
+
+    if not client_ip:
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to identify client."
+        )
+
+    await enforce_leaky_bucket(
+        client_ip=client_ip,
+        endpoint="embed",
+        capacity=20,
+        leak_interval_seconds=3,
+    )
 
     image = await read_and_validate_upload(file)
 
@@ -258,27 +278,42 @@ async def generate_embedding(file: UploadFile = File(...)):
     }
 
 
+
 # --------------------------------------------------
 # Image search endpoint
 # --------------------------------------------------
 
+
 @app.post("/api/v1/search")
 async def search_images(
+    request: Request,
     file: UploadFile = File(...),
     top_k: int = Query(default=10, ge=1, le=50),
 ):
+    client_ip = request.client.host if request.client else None
+
+    if not client_ip:
+        raise HTTPException(
+            status_code=400,
+            detail="Unable to identify client."
+        )
+
+    await enforce_leaky_bucket(
+        client_ip=client_ip,
+        endpoint="search",
+        capacity=10,
+        leak_interval_seconds=6,
+    )
 
     image = await read_and_validate_upload(file)
 
     embedder = get_embedder()
 
-    # Generate CLIP embedding
     embedding = await run_in_threadpool(
         embedder.encode_image,
         image
     )
 
-    # Search PostgreSQL using HNSW
     results = await run_in_threadpool(
         search_similar_images,
         embedding,
