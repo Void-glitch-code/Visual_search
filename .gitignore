@@ -35,8 +35,9 @@ Thumbs.db
 Image&Data/raw
 Image&Data/processed
 Image&Data/dataset
-tests/rate_limiting
-tests/test_images
+
+#All test files
+tests/
 
 
 
