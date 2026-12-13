@@ -37,6 +37,7 @@ Image&Data/processed
 Image&Data/dataset
 tests/rate_limiting
 tests/test_images
+tests/test_image_validation.py
 
 
 # IMPORTANT NOTES 
