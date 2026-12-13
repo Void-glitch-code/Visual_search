@@ -15,16 +15,16 @@ from fastapi import (
     UploadFile,
 )
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse
 from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 
 from models.embedding import CLIPEmbedder
 from database.retrieval import search_similar_images
 from database.redis_client import connect_redis, close_redis, get_redis
-from security.algorithms.leaky_bucket import enforce_leaky_bucket
-from fastapi.responses import JSONResponse
 from redis.exceptions import RedisError
+
+from security.algorithms.leaky_bucket import enforce_leaky_bucket
 
 # --------------------------------------------------
 # Logging configuration
@@ -261,7 +261,7 @@ async def request_logging_middleware(
 
     # Route matching happens during call_next().
     route = request.scope.get("route")
-    path = route.path if route else request.url.path
+    path = route.path if route else "<unmatched>"
 
     log_message = (
         "Request completed | method=%s | "
@@ -308,7 +308,7 @@ app.add_middleware(
 def root():
     return {
         "message": "Visual Search API is running",
-        "status": "healthy",
+        "status": "running",
     }
 
 
