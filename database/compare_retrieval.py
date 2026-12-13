@@ -6,7 +6,7 @@ from pgvector import Vector
 from pgvector.psycopg import register_vector
 
 from database.connections import get_connection
-from ML.similarity import search
+from models.similarity import search
 
 EMBEDDINGS_FILE = "data/processed/embeddings_full.npy"
 PATHS_FILE = "data/processed/image_paths_full.json"

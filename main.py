@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError
 from starlette.concurrency import run_in_threadpool
 
-from ML.embedding import CLIPEmbedder
+from models.embedding import CLIPEmbedder
 from database.retrieval import search_similar_images
 from database.redis_client import connect_redis, close_redis
 from security.algorithms.leaky_bucket import enforce_leaky_bucket

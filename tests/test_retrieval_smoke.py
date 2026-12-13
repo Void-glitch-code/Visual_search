@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from ML.embedding import CLIPEmbedder
+from models.embedding import CLIPEmbedder
 from database.retrieval import search_similar_images
 
 

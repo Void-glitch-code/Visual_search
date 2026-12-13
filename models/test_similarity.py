@@ -1,7 +1,7 @@
 
 import numpy as np
 
-from ML.similarity import list_images, extract_metadata, search
+from models.similarity import list_images, extract_metadata, search
 
 
 def test_list_images(tmp_path):

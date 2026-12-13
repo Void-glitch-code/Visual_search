@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 
 try:
-    from ML.embedding import CLIPEmbedder  # python -m ML.similarity (from root)
+    from models.embedding import CLIPEmbedder  # python -m ML.similarity (from root)
 except ImportError:
     from embedding import CLIPEmbedder  # python ML/similarity.py
 

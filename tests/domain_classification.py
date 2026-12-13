@@ -1,6 +1,6 @@
 from PIL import Image
 
-from ML.embedding import CLIPEmbedder
+from models.embedding import CLIPEmbedder
 
 
 def test_text_comparison():

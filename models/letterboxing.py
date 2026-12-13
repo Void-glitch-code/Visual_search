@@ -5,7 +5,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps
 
-from ML.embedding import CLIPEmbedder
+from models.embedding import CLIPEmbedder
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "data" / "dataset" / "dataset"

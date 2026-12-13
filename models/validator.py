@@ -2,7 +2,7 @@
 import numpy as np
 import torch
 
-from ML.embedding import CLIPEmbedder
+from models.embedding import CLIPEmbedder
 
 
 class FootwearInputValidator:

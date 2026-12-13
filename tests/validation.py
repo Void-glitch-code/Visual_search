@@ -1,7 +1,7 @@
 from PIL import Image
 
-from ML.embedding import CLIPEmbedder
-from ML.validator import FootwearInputValidator
+from models.embedding import CLIPEmbedder
+from models.validator import FootwearInputValidator
 
 
 def main():
