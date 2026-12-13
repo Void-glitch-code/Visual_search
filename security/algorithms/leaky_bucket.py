@@ -1,11 +1,24 @@
 
+import logging
 import math
+import time
 
 from fastapi import HTTPException, status
 from redis.exceptions import RedisError
 
 from database.redis_client import get_redis
 
+
+# --------------------------------------------------
+# Logging configuration
+# --------------------------------------------------
+
+logger = logging.getLogger("visual_search.rate_limiter")
+
+
+# --------------------------------------------------
+# Leaky Bucket Lua script
+# --------------------------------------------------
 
 LEAKY_BUCKET_SCRIPT = """
 local capacity = tonumber(ARGV[1])
@@ -49,6 +62,10 @@ return {allowed, level, retry_after_ms}
 """
 
 
+# --------------------------------------------------
+# Leaky Bucket enforcement
+# --------------------------------------------------
+
 async def enforce_leaky_bucket(
     client_ip: str,
     capacity: int = 10,
@@ -58,6 +75,8 @@ async def enforce_leaky_bucket(
 
     key = f"visual_search:leaky_bucket:{endpoint}:{client_ip}"
     leak_interval_ms = leak_interval_seconds * 1000
+
+    start_time = time.perf_counter()
 
     try:
         redis_client = get_redis()
@@ -73,14 +92,49 @@ async def enforce_leaky_bucket(
         allowed = int(result[0])
         retry_after_ms = int(result[2])
 
-    except (RedisError, RuntimeError) as exc:
+    except (RedisError, RuntimeError):
+        duration_ms = (
+            time.perf_counter() - start_time
+        ) * 1000
+
+        logger.exception(
+            "Redis rate limiter failure | endpoint=%s | duration_ms=%.2f",
+            endpoint,
+            duration_ms,
+        )
+
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Rate limiting service is temporarily unavailable.",
-        ) from exc
+        )
 
+    duration_ms = (
+        time.perf_counter() - start_time
+    ) * 1000
+
+    # Record Redis execution latency and decision.
+    logger.info(
+        "Leaky Bucket evaluated | endpoint=%s | "
+        "allowed=%s | redis_duration_ms=%.2f",
+        endpoint,
+        bool(allowed),
+        duration_ms,
+    )
+
+    # Reject requests exceeding bucket capacity.
     if not allowed:
-        retry_after = max(1, math.ceil(retry_after_ms / 1000))
+        retry_after = max(
+            1,
+            math.ceil(retry_after_ms / 1000),
+        )
+
+        logger.warning(
+            "Rate limit exceeded | endpoint=%s | "
+            "retry_after=%s seconds | capacity=%s",
+            endpoint,
+            retry_after,
+            capacity,
+        )
 
         raise HTTPException(
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,

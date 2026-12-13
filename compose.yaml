@@ -1,3 +1,4 @@
+
 services:
   db:
     image: pgvector/pgvector:pg16
@@ -13,7 +14,14 @@ services:
       - "5433:5432"
 
     volumes:
-      - visual_search_data:/var/lib/postgresl/data
+      - visual_search_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
 
   redis:
     image: redis:7-alpine
@@ -31,5 +39,5 @@ services:
 
 volumes:
   visual_search_data:
-  external: true
-  name: visual_search_data
+    external: true
+    name: visual_search_data

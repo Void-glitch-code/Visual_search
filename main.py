@@ -1,10 +1,19 @@
+import logging
+import time
 
 from contextlib import asynccontextmanager
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import quote
 
-from fastapi import FastAPI, File, HTTPException, Query, UploadFile
+from fastapi import (
+    FastAPI,
+    File,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError
@@ -14,7 +23,21 @@ from ML.embedding import CLIPEmbedder
 from database.retrieval import search_similar_images
 from database.redis_client import connect_redis, close_redis
 from security.algorithms.leaky_bucket import enforce_leaky_bucket
-from fastapi import Request
+
+
+# --------------------------------------------------
+# Logging configuration
+# --------------------------------------------------
+
+logging.basicConfig(
+    level=logging.INFO,
+    format=(
+        "%(asctime)s | %(levelname)s | "
+        "%(name)s | %(message)s"
+    ),
+)
+
+logger = logging.getLogger("visual_search")
 
 
 # --------------------------------------------------
@@ -35,6 +58,7 @@ ALLOWED_MIME_TYPES = {
     "image/png",
     "image/webp",
 }
+
 MIME_FORMAT_MAP = {
     "image/jpeg": "JPEG",
     "image/png": "PNG",
@@ -55,7 +79,7 @@ ALLOWED_EXTENSIONS = {
 
 def validate_image(
     contents: bytes,
-    declared_content_type: str
+    declared_content_type: str,
 ) -> Image.Image:
     """
     Validate actual image format, integrity and dimensions.
@@ -63,38 +87,37 @@ def validate_image(
     """
 
     try:
-        # Open and inspect the actual image format
         image = Image.open(BytesIO(contents))
 
         actual_format = image.format
-        expected_format = MIME_FORMAT_MAP.get(declared_content_type)
+        expected_format = MIME_FORMAT_MAP.get(
+            declared_content_type
+        )
 
-        # Verify declared MIME against decoded image format
         if actual_format != expected_format:
             raise HTTPException(
                 status_code=400,
-                detail="Declared file type does not match actual image format."
+                detail=(
+                    "Declared file type does not match "
+                    "actual image format."
+                ),
             )
 
-        # Prevent excessively large decoded images
         if image.width * image.height > MAX_IMAGE_PIXELS:
             raise HTTPException(
                 status_code=413,
-                detail="Image dimensions are too large."
+                detail="Image dimensions are too large.",
             )
 
-        # Verify image integrity
         image.verify()
 
-        # Reopen because verify() invalidates the image object
         image = Image.open(BytesIO(contents))
-
         image.load()
 
         if image.width * image.height > MAX_IMAGE_PIXELS:
             raise HTTPException(
                 status_code=413,
-                detail="Image dimensions are too large."
+                detail="Image dimensions are too large.",
             )
 
         return image.convert("RGB")
@@ -102,18 +125,19 @@ def validate_image(
     except Image.DecompressionBombError:
         raise HTTPException(
             status_code=413,
-            detail="Image dimensions are too large."
+            detail="Image dimensions are too large.",
         )
 
     except (UnidentifiedImageError, OSError):
         raise HTTPException(
             status_code=400,
-            detail="Invalid or corrupted image."
+            detail="Invalid or corrupted image.",
         )
 
 
-
-async def read_and_validate_upload(file: UploadFile) -> Image.Image:
+async def read_and_validate_upload(
+    file: UploadFile,
+) -> Image.Image:
     """
     Validate declared MIME type, file size and image contents.
     """
@@ -121,7 +145,7 @@ async def read_and_validate_upload(file: UploadFile) -> Image.Image:
     if file.content_type not in ALLOWED_MIME_TYPES:
         raise HTTPException(
             status_code=400,
-            detail="Only JPEG, PNG and WebP images are supported."
+            detail="Only JPEG, PNG and WebP images are supported.",
         )
 
     contents = await file.read(MAX_UPLOAD_SIZE + 1)
@@ -129,10 +153,10 @@ async def read_and_validate_upload(file: UploadFile) -> Image.Image:
     if len(contents) > MAX_UPLOAD_SIZE:
         raise HTTPException(
             status_code=413,
-            detail="Image size must not exceed 10 MB."
+            detail="Image size must not exceed 10 MB.",
         )
 
-    return validate_image(contents,file.content_type)
+    return validate_image(contents, file.content_type)
 
 
 def get_embedder():
@@ -145,7 +169,7 @@ def get_embedder():
     if embedder is None:
         raise HTTPException(
             status_code=503,
-            detail="CLIP model is not available."
+            detail="CLIP model is not available.",
         )
 
     return embedder
@@ -159,32 +183,31 @@ def get_embedder():
 async def lifespan(app: FastAPI):
     app.state.embedder = None
 
-    # Redis is mandatory: don't start without rate-limit infrastructure.
-    print("Connecting to Redis...")
+    logger.info("Connecting to Redis...")
+
     await connect_redis()
-    print("Redis connected successfully.")
+
+    logger.info("Redis connected successfully.")
 
     try:
-        print("Loading CLIP model...")
+        logger.info("Loading CLIP model...")
 
         app.state.embedder = CLIPEmbedder()
 
-        print(
-            f"CLIP loaded successfully on "
-            f"{app.state.embedder.device}"
+        logger.info(
+            "CLIP loaded successfully | device=%s",
+            app.state.embedder.device,
         )
 
         yield
 
     finally:
-        print("Shutting down Visual Search API...")
+        logger.info("Shutting down Visual Search API...")
 
         app.state.embedder = None
         await close_redis()
 
-        print("Redis connection closed.")
-
-
+        logger.info("Redis connection closed.")
 
 
 # --------------------------------------------------
@@ -197,6 +220,70 @@ app = FastAPI(
     version="1.0.0",
     lifespan=lifespan,
 )
+
+
+# --------------------------------------------------
+# HTTP request logging middleware
+# --------------------------------------------------
+
+@app.middleware("http")
+async def request_logging_middleware(
+    request: Request,
+    call_next,
+):
+    start_time = time.perf_counter()
+    method = request.method
+
+    try:
+        response = await call_next(request)
+
+    except Exception:
+        duration_ms = (
+            time.perf_counter() - start_time
+        ) * 1000
+
+        route = request.scope.get("route")
+        path = route.path if route else request.url.path
+
+        logger.exception(
+            "Request failed | method=%s | path=%s | duration_ms=%.2f",
+            method,
+            path,
+            duration_ms,
+        )
+
+        raise
+
+    duration_ms = (
+        time.perf_counter() - start_time
+    ) * 1000
+
+    # Route matching happens during call_next().
+    route = request.scope.get("route")
+    path = route.path if route else request.url.path
+
+    log_message = (
+        "Request completed | method=%s | "
+        "path=%s | status=%s | duration_ms=%.2f"
+    )
+
+    log_args = (
+        method,
+        path,
+        response.status_code,
+        duration_ms,
+    )
+
+    if response.status_code >= 500:
+        logger.error(log_message, *log_args)
+
+    elif response.status_code >= 400:
+        logger.warning(log_message, *log_args)
+
+    else:
+        logger.info(log_message, *log_args)
+
+    return response
 
 
 # --------------------------------------------------
@@ -240,7 +327,6 @@ def health_check():
 # Embedding endpoint
 # --------------------------------------------------
 
-
 @app.post("/api/v1/embed")
 async def generate_embedding(
     request: Request,
@@ -251,7 +337,7 @@ async def generate_embedding(
     if not client_ip:
         raise HTTPException(
             status_code=400,
-            detail="Unable to identify client."
+            detail="Unable to identify client.",
         )
 
     await enforce_leaky_bucket(
@@ -267,7 +353,7 @@ async def generate_embedding(
 
     embedding = await run_in_threadpool(
         embedder.encode_image,
-        image
+        image,
     )
 
     return {
@@ -278,11 +364,9 @@ async def generate_embedding(
     }
 
 
-
 # --------------------------------------------------
 # Image search endpoint
 # --------------------------------------------------
-
 
 @app.post("/api/v1/search")
 async def search_images(
@@ -295,7 +379,7 @@ async def search_images(
     if not client_ip:
         raise HTTPException(
             status_code=400,
-            detail="Unable to identify client."
+            detail="Unable to identify client.",
         )
 
     await enforce_leaky_bucket(
@@ -311,13 +395,13 @@ async def search_images(
 
     embedding = await run_in_threadpool(
         embedder.encode_image,
-        image
+        image,
     )
 
     results = await run_in_threadpool(
         search_similar_images,
         embedding,
-        top_k
+        top_k,
     )
 
     for result in results:
@@ -340,32 +424,30 @@ async def search_images(
 # --------------------------------------------------
 # Dataset image serving endpoint
 # --------------------------------------------------
+
 @app.get("/api/v1/images/{image_path:path}")
 async def get_dataset_image(image_path: str):
 
-    requested_path = (DATASET_ROOT / image_path).resolve()
+    requested_path = (
+        DATASET_ROOT / image_path
+    ).resolve()
 
-    # Prevent directory traversal
     if not requested_path.is_relative_to(DATASET_ROOT):
         raise HTTPException(
             status_code=400,
-            detail="Invalid image path."
+            detail="Invalid image path.",
         )
 
-    # Restrict supported image formats BEFORE checking existence
     if requested_path.suffix.lower() not in ALLOWED_EXTENSIONS:
         raise HTTPException(
             status_code=400,
-            detail="Unsupported image format."
+            detail="Unsupported image format.",
         )
 
-    # Check file existence
     if not requested_path.is_file():
         raise HTTPException(
             status_code=404,
-            detail="Image not found."
+            detail="Image not found.",
         )
 
     return FileResponse(requested_path)
-
-
