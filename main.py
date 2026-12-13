@@ -21,9 +21,10 @@ from starlette.concurrency import run_in_threadpool
 
 from models.embedding import CLIPEmbedder
 from database.retrieval import search_similar_images
-from database.redis_client import connect_redis, close_redis
+from database.redis_client import connect_redis, close_redis, get_redis
 from security.algorithms.leaky_bucket import enforce_leaky_bucket
-
+from fastapi.responses import JSONResponse
+from redis.exceptions import RedisError
 
 # --------------------------------------------------
 # Logging configuration
@@ -312,16 +313,38 @@ def root():
 
 
 @app.get("/health")
-def health_check():
+async def health_check():
     embedder = getattr(app.state, "embedder", None)
 
-    return {
-        "status": "ok" if embedder is not None else "starting",
-        "service": "visual-search-api",
-        "model_loaded": embedder is not None,
-        "device": str(embedder.device) if embedder else None,
-    }
+    model_loaded = embedder is not None
+    redis_available = False
 
+    try:
+        await get_redis().ping()
+        redis_available = True
+
+    except (RedisError, RuntimeError):
+        redis_available = False
+
+    healthy = model_loaded and redis_available
+
+    if healthy:
+        health_status = "ok"
+    elif not model_loaded:
+        health_status = "starting"
+    else:
+        health_status = "degraded"
+
+    return JSONResponse(
+        status_code=200 if healthy else 503,
+        content={
+            "status": health_status,
+            "service": "visual-search-api",
+            "model_loaded": model_loaded,
+            "redis_available": redis_available,
+            "device": str(embedder.device) if embedder else None,
+        },
+    )
 
 # --------------------------------------------------
 # Embedding endpoint
