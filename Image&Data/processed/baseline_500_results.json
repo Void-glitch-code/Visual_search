@@ -1,0 +1,1642 @@
+[
+    {
+        "query_number": 1,
+        "query_path": "Boots/Mid-Calf/Durango Kids/7210466.53642.jpg",
+        "query_metadata": {
+            "image_path": "Boots/Mid-Calf/Durango Kids/7210466.53642.jpg",
+            "category": "Boots",
+            "subcategory": "Mid-Calf",
+            "brand": "Durango Kids"
+        },
+        "results": [
+            {
+                "image_path": "Boots/Mid-Calf/Frye/7697135.14332.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Frye",
+                "similarity": 0.964603
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Me Too/8111451.325.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Me Too",
+                "similarity": 0.961294
+            },
+            {
+                "image_path": "Boots/Knee High/Clarks/7994119.1084.jpg",
+                "category": "Boots",
+                "subcategory": "Knee High",
+                "brand": "Clarks",
+                "similarity": 0.95185
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Frye Kids/7807951.381.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Frye Kids",
+                "similarity": 0.948928
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Frye/8003486.248971.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Frye",
+                "similarity": 0.948874
+            },
+            {
+                "image_path": "Boots/Knee High/BC Footwear/8015083.6.jpg",
+                "category": "Boots",
+                "subcategory": "Knee High",
+                "brand": "BC Footwear",
+                "similarity": 0.948808
+            },
+            {
+                "image_path": "Boots/Ankle/SoftWalk/7987760.359802.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "SoftWalk",
+                "similarity": 0.948746
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Frye/7970370.352768.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Frye",
+                "similarity": 0.943759
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Born/8040369.68543.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Born",
+                "similarity": 0.943244
+            },
+            {
+                "image_path": "Boots/Ankle/Frye/7821541.301577.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "Frye",
+                "similarity": 0.941778
+            }
+        ]
+    },
+    {
+        "query_number": 2,
+        "query_path": "Boots/Mid-Calf/Durango/7969182.6.jpg",
+        "query_metadata": {
+            "image_path": "Boots/Mid-Calf/Durango/7969182.6.jpg",
+            "category": "Boots",
+            "subcategory": "Mid-Calf",
+            "brand": "Durango"
+        },
+        "results": [
+            {
+                "image_path": "Boots/Mid-Calf/VOLATILE/7708926.89950.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "VOLATILE",
+                "similarity": 0.9409
+            },
+            {
+                "image_path": "Boots/Ankle/Gabriella Rocha/8021431.184651.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "Gabriella Rocha",
+                "similarity": 0.935613
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Lucchese/8098747.222949.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Lucchese",
+                "similarity": 0.927043
+            },
+            {
+                "image_path": "Boots/Knee High/BC Footwear/8015083.6.jpg",
+                "category": "Boots",
+                "subcategory": "Knee High",
+                "brand": "BC Footwear",
+                "similarity": 0.922762
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Frye/8003486.248971.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Frye",
+                "similarity": 0.921407
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Elizabeth and James/8007283.216.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Elizabeth and James",
+                "similarity": 0.919839
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Tony Lama/8020017.369824.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Tony Lama",
+                "similarity": 0.919206
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Durango Kids/7210466.53642.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Durango Kids",
+                "similarity": 0.9168
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Born/7818638.359277.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Born",
+                "similarity": 0.91125
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Frye/7697135.14332.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Frye",
+                "similarity": 0.91098
+            }
+        ]
+    },
+    {
+        "query_number": 3,
+        "query_path": "Boots/Mid-Calf/Tecnica/7477031.3.jpg",
+        "query_metadata": {
+            "image_path": "Boots/Mid-Calf/Tecnica/7477031.3.jpg",
+            "category": "Boots",
+            "subcategory": "Mid-Calf",
+            "brand": "Tecnica"
+        },
+        "results": [
+            {
+                "image_path": "Boots/Mid-Calf/Kamik/7668312.3.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Kamik",
+                "similarity": 0.875604
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Rocket Dog/7182179.106.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Rocket Dog",
+                "similarity": 0.867339
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Sorel Kids/7963138.3.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Sorel Kids",
+                "similarity": 0.85811
+            },
+            {
+                "image_path": "Boots/Mid-Calf/UGG/7654958.72.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "UGG",
+                "similarity": 0.853873
+            },
+            {
+                "image_path": "Boots/Mid-Calf/UGG/7655166.101.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "UGG",
+                "similarity": 0.849549
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Frye/101183.3.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Frye",
+                "similarity": 0.848191
+            },
+            {
+                "image_path": "Boots/Knee High/Baffin/7999219.3.jpg",
+                "category": "Boots",
+                "subcategory": "Knee High",
+                "brand": "Baffin",
+                "similarity": 0.846036
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Polo Ralph Lauren Kids/8012153.157163.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Polo Ralph Lauren Kids",
+                "similarity": 0.845699
+            },
+            {
+                "image_path": "Boots/Ankle/SKECHERS/8020094.3.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "SKECHERS",
+                "similarity": 0.842916
+            },
+            {
+                "image_path": "Boots/Knee High/Madden Girl/8091763.3.jpg",
+                "category": "Boots",
+                "subcategory": "Knee High",
+                "brand": "Madden Girl",
+                "similarity": 0.840431
+            }
+        ]
+    },
+    {
+        "query_number": 4,
+        "query_path": "Boots/Mid-Calf/SKECHERS KIDS/8006054.418.jpg",
+        "query_metadata": {
+            "image_path": "Boots/Mid-Calf/SKECHERS KIDS/8006054.418.jpg",
+            "category": "Boots",
+            "subcategory": "Mid-Calf",
+            "brand": "SKECHERS KIDS"
+        },
+        "results": [
+            {
+                "image_path": "Slippers/Slipper Flats/Justin/8085065.429.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Justin",
+                "similarity": 0.918762
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Juicy Couture Kids/8024014.371125.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Juicy Couture Kids",
+                "similarity": 0.918324
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Old West Kids Boots/7840481.1841.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Old West Kids Boots",
+                "similarity": 0.910069
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Justin/8084911.644.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Justin",
+                "similarity": 0.895097
+            },
+            {
+                "image_path": "Boots/Mid-Calf/AIGLE Kids/8101610.911.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "AIGLE Kids",
+                "similarity": 0.882996
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Nina Kids/8017227.110.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Nina Kids",
+                "similarity": 0.882864
+            },
+            {
+                "image_path": "Boots/Knee High/Baffin/7999219.3.jpg",
+                "category": "Boots",
+                "subcategory": "Knee High",
+                "brand": "Baffin",
+                "similarity": 0.873321
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Acorn/8021093.27063.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Acorn",
+                "similarity": 0.871244
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Acorn Kids/8011097.307457.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Acorn Kids",
+                "similarity": 0.869486
+            },
+            {
+                "image_path": "Boots/Mid-Calf/UGG/7655166.101.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "UGG",
+                "similarity": 0.867819
+            }
+        ]
+    },
+    {
+        "query_number": 5,
+        "query_path": "Boots/Ankle/Carhartt/8045331.325.jpg",
+        "query_metadata": {
+            "image_path": "Boots/Ankle/Carhartt/8045331.325.jpg",
+            "category": "Boots",
+            "subcategory": "Ankle",
+            "brand": "Carhartt"
+        },
+        "results": [
+            {
+                "image_path": "Shoes/Loafers/Hush Puppies/7190111.216.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "Hush Puppies",
+                "similarity": 0.942121
+            },
+            {
+                "image_path": "Boots/Ankle/Timberland/7997802.586.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "Timberland",
+                "similarity": 0.929497
+            },
+            {
+                "image_path": "Boots/Ankle/Blundstone/7902327.3.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "Blundstone",
+                "similarity": 0.927702
+            },
+            {
+                "image_path": "Boots/Ankle/ECCO/7770826.607.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "ECCO",
+                "similarity": 0.925908
+            },
+            {
+                "image_path": "Shoes/Clogs and Mules/Bogs/7904572.3.jpg",
+                "category": "Shoes",
+                "subcategory": "Clogs and Mules",
+                "brand": "Bogs",
+                "similarity": 0.924866
+            },
+            {
+                "image_path": "Boots/Ankle/Blundstone/7472340.830.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "Blundstone",
+                "similarity": 0.923607
+            },
+            {
+                "image_path": "Boots/Ankle/Bedstu/8051456.6.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "Bedstu",
+                "similarity": 0.921722
+            },
+            {
+                "image_path": "Shoes/Loafers/Mezlan/8113426.2459.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "Mezlan",
+                "similarity": 0.916796
+            },
+            {
+                "image_path": "Boots/Mid-Calf/Frye/7970370.352768.jpg",
+                "category": "Boots",
+                "subcategory": "Mid-Calf",
+                "brand": "Frye",
+                "similarity": 0.907283
+            },
+            {
+                "image_path": "Shoes/Heels/Rieker/7563878.23089.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Rieker",
+                "similarity": 0.906572
+            }
+        ]
+    },
+    {
+        "query_number": 6,
+        "query_path": "Sandals/Flat/Reef/7221216.12070.jpg",
+        "query_metadata": {
+            "image_path": "Sandals/Flat/Reef/7221216.12070.jpg",
+            "category": "Sandals",
+            "subcategory": "Flat",
+            "brand": "Reef"
+        },
+        "results": [
+            {
+                "image_path": "Sandals/Flat/Merrell/7879650.3.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Merrell",
+                "similarity": 0.948793
+            },
+            {
+                "image_path": "Sandals/Flat/Volcom/8077948.3.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Volcom",
+                "similarity": 0.938241
+            },
+            {
+                "image_path": "Sandals/Flat/Sanuk/7395695.3.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Sanuk",
+                "similarity": 0.937772
+            },
+            {
+                "image_path": "Sandals/Flat/Sanuk/7909846.3.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Sanuk",
+                "similarity": 0.937729
+            },
+            {
+                "image_path": "Sandals/Flat/Scott Hawaii/7823339.9.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Scott Hawaii",
+                "similarity": 0.934397
+            },
+            {
+                "image_path": "Sandals/Flat/Naot Footwear/110907.4566.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Naot Footwear",
+                "similarity": 0.934084
+            },
+            {
+                "image_path": "Sandals/Flat/adidas/7885020.390547.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "adidas",
+                "similarity": 0.932914
+            },
+            {
+                "image_path": "Sandals/Flat/Alegria/7824953.275.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Alegria",
+                "similarity": 0.928049
+            },
+            {
+                "image_path": "Sandals/Flat/Anne Klein/7946747.234145.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Anne Klein",
+                "similarity": 0.927364
+            },
+            {
+                "image_path": "Sandals/Flat/Papillio/7260321.368101.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Papillio",
+                "similarity": 0.926393
+            }
+        ]
+    },
+    {
+        "query_number": 7,
+        "query_path": "Sandals/Flat/Stuart Weitzman Kids/8086047.3.jpg",
+        "query_metadata": {
+            "image_path": "Sandals/Flat/Stuart Weitzman Kids/8086047.3.jpg",
+            "category": "Sandals",
+            "subcategory": "Flat",
+            "brand": "Stuart Weitzman Kids"
+        },
+        "results": [
+            {
+                "image_path": "Sandals/Flat/Dansko/7894521.89.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Dansko",
+                "similarity": 0.945321
+            },
+            {
+                "image_path": "Sandals/Flat/Vivanz/7767536.1430.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Vivanz",
+                "similarity": 0.943401
+            },
+            {
+                "image_path": "Shoes/Heels/Cole Haan/8000947.4917.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Cole Haan",
+                "similarity": 0.934106
+            },
+            {
+                "image_path": "Sandals/Flat/VOLATILE/7956296.200.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "VOLATILE",
+                "similarity": 0.929707
+            },
+            {
+                "image_path": "Sandals/Flat/Aravon/8088813.72.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Aravon",
+                "similarity": 0.92959
+            },
+            {
+                "image_path": "Sandals/Flat/BCBGMAXAZRIA/8076819.391336.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "BCBGMAXAZRIA",
+                "similarity": 0.925411
+            },
+            {
+                "image_path": "Sandals/Flat/Romika/7902341.632.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Romika",
+                "similarity": 0.925357
+            },
+            {
+                "image_path": "Sandals/Flat/Oh! Shoes/7984853.358918.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Oh! Shoes",
+                "similarity": 0.925034
+            },
+            {
+                "image_path": "Sandals/Flat/Biviel/7780743.285136.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Biviel",
+                "similarity": 0.923901
+            },
+            {
+                "image_path": "Sandals/Flat/Blondo/7965471.350769.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Blondo",
+                "similarity": 0.923878
+            }
+        ]
+    },
+    {
+        "query_number": 8,
+        "query_path": "Sandals/Flat/Pelle Moda/8043481.11421.jpg",
+        "query_metadata": {
+            "image_path": "Sandals/Flat/Pelle Moda/8043481.11421.jpg",
+            "category": "Sandals",
+            "subcategory": "Flat",
+            "brand": "Pelle Moda"
+        },
+        "results": [
+            {
+                "image_path": "Sandals/Flat/Cole Haan/7908057.350818.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Cole Haan",
+                "similarity": 0.933411
+            },
+            {
+                "image_path": "Sandals/Flat/MICHAEL Michael Kors/8031263.574.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "MICHAEL Michael Kors",
+                "similarity": 0.924925
+            },
+            {
+                "image_path": "Shoes/Heels/MICHAEL Michael Kors/8064528.642.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "MICHAEL Michael Kors",
+                "similarity": 0.92429
+            },
+            {
+                "image_path": "Shoes/Heels/Nine West/8025196.163440.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Nine West",
+                "similarity": 0.921369
+            },
+            {
+                "image_path": "Sandals/Flat/Michael Antonio/8077132.270.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Michael Antonio",
+                "similarity": 0.915171
+            },
+            {
+                "image_path": "Shoes/Heels/Nine West/7782691.114676.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Nine West",
+                "similarity": 0.911162
+            },
+            {
+                "image_path": "Shoes/Heels/Jessica Simpson/7966895.365362.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Jessica Simpson",
+                "similarity": 0.906277
+            },
+            {
+                "image_path": "Shoes/Heels/Lilly Pulitzer/7740845.282363.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Lilly Pulitzer",
+                "similarity": 0.905761
+            },
+            {
+                "image_path": "Shoes/Heels/Naturalizer/7748822.935.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Naturalizer",
+                "similarity": 0.905163
+            },
+            {
+                "image_path": "Shoes/Heels/Bloch/7969258.20.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Bloch",
+                "similarity": 0.904634
+            }
+        ]
+    },
+    {
+        "query_number": 9,
+        "query_path": "Sandals/Flat/Badgley Mischka/8067290.386692.jpg",
+        "query_metadata": {
+            "image_path": "Sandals/Flat/Badgley Mischka/8067290.386692.jpg",
+            "category": "Sandals",
+            "subcategory": "Flat",
+            "brand": "Badgley Mischka"
+        },
+        "results": [
+            {
+                "image_path": "Sandals/Flat/Michael Antonio/8077132.270.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Michael Antonio",
+                "similarity": 0.95567
+            },
+            {
+                "image_path": "Shoes/Heels/Naturalizer/7748822.935.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Naturalizer",
+                "similarity": 0.950155
+            },
+            {
+                "image_path": "Shoes/Heels/GUESS/8065618.221255.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "GUESS",
+                "similarity": 0.934302
+            },
+            {
+                "image_path": "Shoes/Heels/MICHAEL Michael Kors/8064528.642.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "MICHAEL Michael Kors",
+                "similarity": 0.931248
+            },
+            {
+                "image_path": "Sandals/Flat/Salvatore Ferragamo/7767381.382905.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Salvatore Ferragamo",
+                "similarity": 0.930625
+            },
+            {
+                "image_path": "Shoes/Heels/Bloch/7969258.20.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Bloch",
+                "similarity": 0.928612
+            },
+            {
+                "image_path": "Shoes/Heels/rsvp/7828162.552.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "rsvp",
+                "similarity": 0.922283
+            },
+            {
+                "image_path": "Shoes/Heels/Nine West/8025196.163440.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Nine West",
+                "similarity": 0.921751
+            },
+            {
+                "image_path": "Sandals/Flat/GUESS/8060602.383519.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "GUESS",
+                "similarity": 0.919272
+            },
+            {
+                "image_path": "Shoes/Heels/DV by Dolce Vita/8122741.69098.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "DV by Dolce Vita",
+                "similarity": 0.917958
+            }
+        ]
+    },
+    {
+        "query_number": 10,
+        "query_path": "Sandals/Flat/Christin Michaels/8020279.89.jpg",
+        "query_metadata": {
+            "image_path": "Sandals/Flat/Christin Michaels/8020279.89.jpg",
+            "category": "Sandals",
+            "subcategory": "Flat",
+            "brand": "Christin Michaels"
+        },
+        "results": [
+            {
+                "image_path": "Shoes/Heels/Stuart Weitzman/8031361.197161.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Stuart Weitzman",
+                "similarity": 0.94353
+            },
+            {
+                "image_path": "Shoes/Heels/Geox/8004664.3.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Geox",
+                "similarity": 0.92806
+            },
+            {
+                "image_path": "Shoes/Heels/Nine West/8025196.163440.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Nine West",
+                "similarity": 0.927438
+            },
+            {
+                "image_path": "Sandals/Flat/Stuart Weitzman Kids/8086047.3.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Stuart Weitzman Kids",
+                "similarity": 0.915485
+            },
+            {
+                "image_path": "Shoes/Heels/KORS Michael Kors/7971522.353198.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "KORS Michael Kors",
+                "similarity": 0.913352
+            },
+            {
+                "image_path": "Sandals/Flat/Annie/8127962.99.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Annie",
+                "similarity": 0.913188
+            },
+            {
+                "image_path": "Sandals/Flat/Badgley Mischka/8067290.386692.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Badgley Mischka",
+                "similarity": 0.908086
+            },
+            {
+                "image_path": "Sandals/Flat/Dansko/7894521.89.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Dansko",
+                "similarity": 0.907606
+            },
+            {
+                "image_path": "Sandals/Flat/Touch Ups/7953109.934.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Touch Ups",
+                "similarity": 0.906121
+            },
+            {
+                "image_path": "Shoes/Heels/Cole Haan/8000947.4917.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Cole Haan",
+                "similarity": 0.905398
+            }
+        ]
+    },
+    {
+        "query_number": 11,
+        "query_path": "Shoes/Sneakers and Athletic Shoes/Giro/8103834.399966.jpg",
+        "query_metadata": {
+            "image_path": "Shoes/Sneakers and Athletic Shoes/Giro/8103834.399966.jpg",
+            "category": "Shoes",
+            "subcategory": "Sneakers and Athletic Shoes",
+            "brand": "Giro"
+        },
+        "results": [
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Vibram FiveFingers/8146854.60136.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Vibram FiveFingers",
+                "similarity": 0.907765
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Nike/8019066.369532.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Nike",
+                "similarity": 0.902201
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/ECCO Sport/7974035.28768.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "ECCO Sport",
+                "similarity": 0.894136
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Reebok/7975407.355034.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Reebok",
+                "similarity": 0.891425
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Reebok/7975441.355079.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Reebok",
+                "similarity": 0.888815
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Ryka/7990309.329111.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Ryka",
+                "similarity": 0.886436
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Lacoste/8050098.12913.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Lacoste",
+                "similarity": 0.883998
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/ECCO Sport/8036671.375218.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "ECCO Sport",
+                "similarity": 0.883743
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Keen/7892665.326700.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Keen",
+                "similarity": 0.882305
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/SKECHERS/8067124.2971.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "SKECHERS",
+                "similarity": 0.881581
+            }
+        ]
+    },
+    {
+        "query_number": 12,
+        "query_path": "Shoes/Flats/Fitzwell/8100126.7351.jpg",
+        "query_metadata": {
+            "image_path": "Shoes/Flats/Fitzwell/8100126.7351.jpg",
+            "category": "Shoes",
+            "subcategory": "Flats",
+            "brand": "Fitzwell"
+        },
+        "results": [
+            {
+                "image_path": "Shoes/Heels/Cole Haan/8000947.4917.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Cole Haan",
+                "similarity": 0.909735
+            },
+            {
+                "image_path": "Shoes/Heels/Geox/8004664.3.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Geox",
+                "similarity": 0.908361
+            },
+            {
+                "image_path": "Shoes/Heels/Cole Haan/7715159.350741.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Cole Haan",
+                "similarity": 0.904574
+            },
+            {
+                "image_path": "Shoes/Flats/MIA Limited Edition/8038973.589.jpg",
+                "category": "Shoes",
+                "subcategory": "Flats",
+                "brand": "MIA Limited Edition",
+                "similarity": 0.904216
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Haflinger/8016641.1505.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Haflinger",
+                "similarity": 0.903601
+            },
+            {
+                "image_path": "Shoes/Heels/Trotters/7820032.300933.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Trotters",
+                "similarity": 0.897709
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Betsey Johnson/8118674.429.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Betsey Johnson",
+                "similarity": 0.89632
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/UGG/8137809.411436.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "UGG",
+                "similarity": 0.896076
+            },
+            {
+                "image_path": "Shoes/Flats/Anne Klein/8075895.21181.jpg",
+                "category": "Shoes",
+                "subcategory": "Flats",
+                "brand": "Anne Klein",
+                "similarity": 0.890965
+            },
+            {
+                "image_path": "Shoes/Heels/ara/7925839.337801.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "ara",
+                "similarity": 0.888667
+            }
+        ]
+    },
+    {
+        "query_number": 13,
+        "query_path": "Shoes/Sneakers and Athletic Shoes/K-Swiss Kids/7633655.3.jpg",
+        "query_metadata": {
+            "image_path": "Shoes/Sneakers and Athletic Shoes/K-Swiss Kids/7633655.3.jpg",
+            "category": "Shoes",
+            "subcategory": "Sneakers and Athletic Shoes",
+            "brand": "K-Swiss Kids"
+        },
+        "results": [
+            {
+                "image_path": "Slippers/Slipper Flats/Foamtreads/7570021.67807.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Foamtreads",
+                "similarity": 0.911155
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Globe/7174012.133.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Globe",
+                "similarity": 0.897069
+            },
+            {
+                "image_path": "Shoes/Oxfords/Bates Footwear/7644936.3.jpg",
+                "category": "Shoes",
+                "subcategory": "Oxfords",
+                "brand": "Bates Footwear",
+                "similarity": 0.894365
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Keds/7207079.2247.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Keds",
+                "similarity": 0.891054
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Propet/7671968.3.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Propet",
+                "similarity": 0.888569
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Twig Kids/7844208.401.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Twig Kids",
+                "similarity": 0.887566
+            },
+            {
+                "image_path": "Sandals/Flat/Bella-Vita/7911362.3.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Bella-Vita",
+                "similarity": 0.880094
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/DVS Shoe Company/7696049.377700.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "DVS Shoe Company",
+                "similarity": 0.877355
+            },
+            {
+                "image_path": "Sandals/Flat/Blondo/7965471.350769.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Blondo",
+                "similarity": 0.874657
+            },
+            {
+                "image_path": "Shoes/Loafers/Primigi Kids/8021129.72.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "Primigi Kids",
+                "similarity": 0.873849
+            }
+        ]
+    },
+    {
+        "query_number": 14,
+        "query_path": "Shoes/Oxfords/Ted Baker/8034228.72.jpg",
+        "query_metadata": {
+            "image_path": "Shoes/Oxfords/Ted Baker/8034228.72.jpg",
+            "category": "Shoes",
+            "subcategory": "Oxfords",
+            "brand": "Ted Baker"
+        },
+        "results": [
+            {
+                "image_path": "Shoes/Loafers/Kenneth Cole New York/8021962.6.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "Kenneth Cole New York",
+                "similarity": 0.946058
+            },
+            {
+                "image_path": "Shoes/Loafers/Mezlan/8113426.2459.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "Mezlan",
+                "similarity": 0.945804
+            },
+            {
+                "image_path": "Shoes/Loafers/Munro American/7851882.72.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "Munro American",
+                "similarity": 0.938434
+            },
+            {
+                "image_path": "Shoes/Loafers/Hush Puppies/7190111.216.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "Hush Puppies",
+                "similarity": 0.935339
+            },
+            {
+                "image_path": "Shoes/Loafers/ALDO/8045633.3.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "ALDO",
+                "similarity": 0.934366
+            },
+            {
+                "image_path": "Shoes/Heels/Rieker/7563878.23089.jpg",
+                "category": "Shoes",
+                "subcategory": "Heels",
+                "brand": "Rieker",
+                "similarity": 0.932512
+            },
+            {
+                "image_path": "Shoes/Loafers/Stacy Adams/7750081.184651.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "Stacy Adams",
+                "similarity": 0.920421
+            },
+            {
+                "image_path": "Boots/Ankle/Timberland/7997802.586.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "Timberland",
+                "similarity": 0.917915
+            },
+            {
+                "image_path": "Boots/Ankle/ECCO/7770826.607.jpg",
+                "category": "Boots",
+                "subcategory": "Ankle",
+                "brand": "ECCO",
+                "similarity": 0.916833
+            },
+            {
+                "image_path": "Shoes/Oxfords/Dr. Martens/7348547.103.jpg",
+                "category": "Shoes",
+                "subcategory": "Oxfords",
+                "brand": "Dr. Martens",
+                "similarity": 0.909068
+            }
+        ]
+    },
+    {
+        "query_number": 15,
+        "query_path": "Shoes/Sneakers and Athletic Shoes/ASICS/7976172.355538.jpg",
+        "query_metadata": {
+            "image_path": "Shoes/Sneakers and Athletic Shoes/ASICS/7976172.355538.jpg",
+            "category": "Shoes",
+            "subcategory": "Sneakers and Athletic Shoes",
+            "brand": "ASICS"
+        },
+        "results": [
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/ECCO Sport/8036671.375218.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "ECCO Sport",
+                "similarity": 0.922135
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Reebok/7975542.355147.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Reebok",
+                "similarity": 0.908973
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Reebok/7975407.355034.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Reebok",
+                "similarity": 0.900649
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/ECCO Sport/7974035.28768.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "ECCO Sport",
+                "similarity": 0.894394
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Nike/8019066.369532.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Nike",
+                "similarity": 0.886073
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Onitsuka Tiger by Asics/7542405.133451.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Onitsuka Tiger by Asics",
+                "similarity": 0.878156
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Nike/7832210.353392.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Nike",
+                "similarity": 0.858235
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Reebok/7975441.355079.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Reebok",
+                "similarity": 0.853347
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Merrell/7459724.319011.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Merrell",
+                "similarity": 0.851445
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Nike Kids/7978441.356658.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Nike Kids",
+                "similarity": 0.843703
+            }
+        ]
+    },
+    {
+        "query_number": 16,
+        "query_path": "Slippers/Slipper Flats/Roxy/8047895.378016.jpg",
+        "query_metadata": {
+            "image_path": "Slippers/Slipper Flats/Roxy/8047895.378016.jpg",
+            "category": "Slippers",
+            "subcategory": "Slipper Flats",
+            "brand": "Roxy"
+        },
+        "results": [
+            {
+                "image_path": "Slippers/Slipper Flats/Roxy/8047884.20.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Roxy",
+                "similarity": 0.870709
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/UGG/7839419.278.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "UGG",
+                "similarity": 0.858529
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Acorn/7439248.120328.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Acorn",
+                "similarity": 0.857617
+            },
+            {
+                "image_path": "Sandals/Flat/Sanuk/7515967.87745.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Sanuk",
+                "similarity": 0.857251
+            },
+            {
+                "image_path": "Sandals/Flat/El Naturalista/7984816.23562.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "El Naturalista",
+                "similarity": 0.848123
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Old Friend/8033659.278.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Old Friend",
+                "similarity": 0.847946
+            },
+            {
+                "image_path": "Sandals/Flat/Flojos/8016350.184651.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Flojos",
+                "similarity": 0.844571
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Acorn/8021144.714.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Acorn",
+                "similarity": 0.844201
+            },
+            {
+                "image_path": "Sandals/Flat/Reef/7221220.40258.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Reef",
+                "similarity": 0.843166
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Daniel Green/7673094.19.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Daniel Green",
+                "similarity": 0.842565
+            }
+        ]
+    },
+    {
+        "query_number": 17,
+        "query_path": "Slippers/Slipper Flats/DC/7355196.131984.jpg",
+        "query_metadata": {
+            "image_path": "Slippers/Slipper Flats/DC/7355196.131984.jpg",
+            "category": "Slippers",
+            "subcategory": "Slipper Flats",
+            "brand": "DC"
+        },
+        "results": [
+            {
+                "image_path": "Slippers/Slipper Flats/Globe/7174012.133.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Globe",
+                "similarity": 0.926024
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Foamtreads/7570021.67807.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Foamtreads",
+                "similarity": 0.91277
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Vans/7655671.151.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Vans",
+                "similarity": 0.903293
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Propet/7671968.3.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Propet",
+                "similarity": 0.90065
+            },
+            {
+                "image_path": "Shoes/Loafers/Primigi Kids/8021129.72.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "Primigi Kids",
+                "similarity": 0.895385
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Propet/8019435.3.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Propet",
+                "similarity": 0.888547
+            },
+            {
+                "image_path": "Shoes/Clogs and Mules/La Plume/8020348.3.jpg",
+                "category": "Shoes",
+                "subcategory": "Clogs and Mules",
+                "brand": "La Plume",
+                "similarity": 0.885691
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/Keds/7207079.2247.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "Keds",
+                "similarity": 0.885202
+            },
+            {
+                "image_path": "Shoes/Sneakers and Athletic Shoes/DVS Shoe Company/7696049.377700.jpg",
+                "category": "Shoes",
+                "subcategory": "Sneakers and Athletic Shoes",
+                "brand": "DVS Shoe Company",
+                "similarity": 0.883402
+            },
+            {
+                "image_path": "Shoes/Oxfords/Stacy Adams/102420.3.jpg",
+                "category": "Shoes",
+                "subcategory": "Oxfords",
+                "brand": "Stacy Adams",
+                "similarity": 0.880837
+            }
+        ]
+    },
+    {
+        "query_number": 18,
+        "query_path": "Slippers/Slipper Flats/Orthaheel/7784869.298011.jpg",
+        "query_metadata": {
+            "image_path": "Slippers/Slipper Flats/Orthaheel/7784869.298011.jpg",
+            "category": "Slippers",
+            "subcategory": "Slipper Flats",
+            "brand": "Orthaheel"
+        },
+        "results": [
+            {
+                "image_path": "Sandals/Flat/Salt Water Sandal by Hoy Shoes/7128119.15406.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Salt Water Sandal by Hoy Shoes",
+                "similarity": 0.922815
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Orthaheel/7784869.370630.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Orthaheel",
+                "similarity": 0.922285
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Cienta Kids Shoes/8029252.2298.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Cienta Kids Shoes",
+                "similarity": 0.913464
+            },
+            {
+                "image_path": "Sandals/Flat/Jumping Jacks Kids/7902939.14278.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Jumping Jacks Kids",
+                "similarity": 0.911233
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/smartdogs/7705626.559.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "smartdogs",
+                "similarity": 0.904892
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/smartdogs/8086632.11421.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "smartdogs",
+                "similarity": 0.902362
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Acorn/7439248.366696.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Acorn",
+                "similarity": 0.900498
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Ragg Kids/8030756.559.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Ragg Kids",
+                "similarity": 0.900497
+            },
+            {
+                "image_path": "Shoes/Boat Shoes/Roxy/8089922.767.jpg",
+                "category": "Shoes",
+                "subcategory": "Boat Shoes",
+                "brand": "Roxy",
+                "similarity": 0.899144
+            },
+            {
+                "image_path": "Sandals/Flat/Havaianas/7783575.20316.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "Havaianas",
+                "similarity": 0.898265
+            }
+        ]
+    },
+    {
+        "query_number": 19,
+        "query_path": "Slippers/Slipper Flats/Foamtreads/7346236.3.jpg",
+        "query_metadata": {
+            "image_path": "Slippers/Slipper Flats/Foamtreads/7346236.3.jpg",
+            "category": "Slippers",
+            "subcategory": "Slipper Flats",
+            "brand": "Foamtreads"
+        },
+        "results": [
+            {
+                "image_path": "Shoes/Loafers/ALDO/8045617.4854.jpg",
+                "category": "Shoes",
+                "subcategory": "Loafers",
+                "brand": "ALDO",
+                "similarity": 0.971008
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/smartdogs/7706098.212.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "smartdogs",
+                "similarity": 0.960201
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Foamtreads/8012194.3.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Foamtreads",
+                "similarity": 0.959272
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Foamtreads/7299250.98283.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Foamtreads",
+                "similarity": 0.951887
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Propet/8019435.3.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Propet",
+                "similarity": 0.951317
+            },
+            {
+                "image_path": "Shoes/Clogs and Mules/La Plume/8020348.3.jpg",
+                "category": "Shoes",
+                "subcategory": "Clogs and Mules",
+                "brand": "La Plume",
+                "similarity": 0.946711
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/smartdogs/7705527.270978.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "smartdogs",
+                "similarity": 0.945765
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/UGG Kids/7863201.3.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "UGG Kids",
+                "similarity": 0.944016
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/UGG/7656151.3.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "UGG",
+                "similarity": 0.939807
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/EMU Australia/7679632.278.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "EMU Australia",
+                "similarity": 0.936504
+            }
+        ]
+    },
+    {
+        "query_number": 20,
+        "query_path": "Slippers/Slipper Flats/UGG/7839419.278.jpg",
+        "query_metadata": {
+            "image_path": "Slippers/Slipper Flats/UGG/7839419.278.jpg",
+            "category": "Slippers",
+            "subcategory": "Slipper Flats",
+            "brand": "UGG"
+        },
+        "results": [
+            {
+                "image_path": "Slippers/Slipper Flats/Acorn/8021144.714.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Acorn",
+                "similarity": 0.969568
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/EMU Australia/7679632.278.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "EMU Australia",
+                "similarity": 0.967281
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Deer Stags/8046656.6.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Deer Stags",
+                "similarity": 0.966217
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Fitzwell/7449078.21707.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Fitzwell",
+                "similarity": 0.959599
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/EMU Australia/7739053.278.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "EMU Australia",
+                "similarity": 0.954123
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Daniel Green/7673094.19.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Daniel Green",
+                "similarity": 0.952218
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Minnetonka/8005440.1567.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Minnetonka",
+                "similarity": 0.951429
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/Old Friend/8033659.278.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "Old Friend",
+                "similarity": 0.950656
+            },
+            {
+                "image_path": "Sandals/Flat/El Naturalista/7984816.23562.jpg",
+                "category": "Sandals",
+                "subcategory": "Flat",
+                "brand": "El Naturalista",
+                "similarity": 0.949244
+            },
+            {
+                "image_path": "Slippers/Slipper Flats/UGG/7843248.278.jpg",
+                "category": "Slippers",
+                "subcategory": "Slipper Flats",
+                "brand": "UGG",
+                "similarity": 0.948788
+            }
+        ]
+    }
+]
