@@ -244,7 +244,7 @@ async def request_logging_middleware(
         ) * 1000
 
         route = request.scope.get("route")
-        path = route.path if route else request.url.path
+        path = route.path if route else "<unmatched>"
 
         logger.exception(
             "Request failed | method=%s | path=%s | duration_ms=%.2f",

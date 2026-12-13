@@ -28,4 +28,8 @@ if __name__ == "__main__":
                 )
 
     except Exception as error:
-        print(f"Database connection failed: {error}")
+        print(
+    f"Database connection failed: {type(error).__name__}"
+)
+        
+        
