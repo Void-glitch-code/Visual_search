@@ -48,7 +48,7 @@ logger = logging.getLogger("visual_search")
 BASE_DIR = Path(__file__).resolve().parent
 
 DATASET_ROOT = (
-    BASE_DIR / "data" / "dataset" / "dataset"
+    BASE_DIR / "Image&Data" / "dataset" / "dataset"
 ).resolve()
 
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
