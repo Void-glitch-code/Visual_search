@@ -2,16 +2,13 @@
 import json
 import random
 from collections import defaultdict
-from pathlib import Path
-
+from src.config import DATASET_DIR, PROCESSED_DIR
 import numpy as np
 
-from ML.embedding import CLIPEmbedder
+from models.embedding import CLIPEmbedder
 
 
-ROOT = Path(__file__).resolve().parents[1]
-PROCESSED_DIR = ROOT / "data" / "processed"
-DATASET_DIR = ROOT / "data" / "dataset" / "dataset"
+
 
 EMBEDDINGS_FILE = PROCESSED_DIR / "embeddings_full.npy"
 PATHS_FILE = PROCESSED_DIR / "image_paths_full.json"

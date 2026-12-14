@@ -1,16 +1,13 @@
 
 import hashlib
 import json
-from pathlib import Path
+
 
 import numpy as np
 
-from ML.embedding import CLIPEmbedder
+from models.embedding import CLIPEmbedder
+from src.config import DATASET_DIR,PROCESSED_DIR
 
-
-ROOT = Path(__file__).resolve().parents[1]
-DATASET_DIR = ROOT / "data" / "dataset" / "dataset"
-PROCESSED_DIR = ROOT / "data" / "processed"
 CHECKPOINT_DIR = PROCESSED_DIR / "checkpoints"
 
 BATCH_SIZE = 32

@@ -2,8 +2,11 @@
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-RESULTS_FILE = ROOT / "data" / "processed" / "retrieval_evaluation.json"
+from src.config import PROCESSED_DIR
+
+
+RESULTS_FILE = PROCESSED_DIR / "retrieval_evaluation.json"
+
 
 with open(RESULTS_FILE, "r", encoding="utf-8") as file:
     evaluations = json.load(file)

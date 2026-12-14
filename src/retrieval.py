@@ -1,17 +1,17 @@
-
 import json
-from pathlib import Path
 
 import matplotlib.pyplot as plt
 from PIL import Image
 
+from src.config import DATASET_DIR, PROCESSED_DIR
 
-ROOT = Path(__file__).resolve().parents[1]
-DATASET_DIR = ROOT / "data" / "dataset" / "dataset"
-RESULTS_FILE = ROOT / "data" / "processed" / "retrieval_evaluation.json"
-OUTPUT_DIR = ROOT / "data" / "processed" / "evaluation_grids"
+
+RESULTS_FILE = PROCESSED_DIR / "retrieval_evaluation.json"
+OUTPUT_DIR = PROCESSED_DIR / "evaluation_grids"
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+
+
 
 with open(RESULTS_FILE, "r", encoding="utf-8") as file:
     evaluations = json.load(file)

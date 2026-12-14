@@ -1,18 +1,14 @@
 
 import json
-from pathlib import Path
+from src.config import DATASET_DIR, PROCESSED_DIR
 import random
 from collections import defaultdict
 
 import numpy as np
 from PIL import UnidentifiedImageError
 
-from ML.embedding import CLIPEmbedder
+from models.embedding import CLIPEmbedder
 
-
-ROOT = Path(__file__).resolve().parents[1]
-DATASET_DIR = ROOT / "data" / "dataset" / "dataset"
-PROCESSED_DIR = ROOT / "data" / "processed"
 
 BATCH_SIZE = 32
 MAX_IMAGES = 500
