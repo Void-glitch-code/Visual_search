@@ -1,7 +1,8 @@
 
 import numpy as np
+import pytest
 
-from models.similarity import list_images, extract_metadata, search
+from models.similarity import list_images, extract_metadata, search, build_index
 
 
 def test_list_images(tmp_path):
@@ -67,3 +68,64 @@ def test_search_excludes_query_image():
 
     assert len(results) == 2
     assert all(index != 0 for index, score in results)
+
+def test_search_rejects_invalid_k():
+    matrix = np.array([[1, 0]], dtype=np.float32)
+    query = np.array([1, 0], dtype=np.float32)
+
+    for k in [0, -1, 1.5, True]:
+        with pytest.raises(ValueError):
+            search(query, matrix, k=k)
+
+
+def test_search_rejects_dimension_mismatch():
+    matrix = np.array([[1, 0]], dtype=np.float32)
+    query = np.array([1, 0, 1], dtype=np.float32)
+
+    with pytest.raises(ValueError):
+        search(query, matrix)
+
+
+def test_search_rejects_empty_matrix():
+    matrix = np.empty((0, 512), dtype=np.float32)
+    query = np.ones(512, dtype=np.float32)
+
+    with pytest.raises(ValueError):
+        search(query, matrix)
+
+
+def test_search_rejects_invalid_exclude_index():
+    matrix = np.array([[1, 0], [0, 1]], dtype=np.float32)
+    query = np.array([1, 0], dtype=np.float32)
+
+    with pytest.raises(ValueError):
+        search(query, matrix, exclude=5)
+
+
+def test_search_does_not_mutate_matrix():
+    matrix = np.array([[1, 0], [0, 1]], dtype=np.float32)
+    original = matrix.copy()
+    query = np.array([1, 0], dtype=np.float32)
+
+    search(query, matrix, exclude=0)
+
+    np.testing.assert_array_equal(matrix, original)    
+
+def test_build_index_rejects_empty_directory(tmp_path):
+    class DummyEmbedder:
+        def encode_image(self, image):
+            raise AssertionError("Should not be called")
+
+    with pytest.raises(ValueError, match="No supported images found"):
+        build_index(DummyEmbedder(), tmp_path)
+
+
+def test_build_index_rejects_all_invalid_images(tmp_path):
+    (tmp_path / "invalid.jpg").write_bytes(b"not an image")
+
+    class DummyEmbedder:
+        def encode_image(self, image):
+            raise ValueError("Invalid image")
+
+    with pytest.raises(ValueError, match="No valid image embeddings"):
+        build_index(DummyEmbedder(), tmp_path)

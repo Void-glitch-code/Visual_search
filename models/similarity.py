@@ -10,13 +10,18 @@ except ImportError:
     from embedding import CLIPEmbedder  # python ML/similarity.py
 
 ROOT = Path(__file__).resolve().parents[1]
-RAW_DIR = ROOT / "data" / "raw"
-PROCESSED_DIR = ROOT / "data" / "processed"
+
+DATA_ROOT = ROOT / "Image&Data"
+
+RAW_DIR = DATA_ROOT / "raw"
+PROCESSED_DIR = DATA_ROOT / "processed"
+
 EMB_FILE = PROCESSED_DIR / "embeddings.npy"
 PATHS_FILE = PROCESSED_DIR / "image_paths.json"
 
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp"}
-DATASET_DIR=ROOT / "data" / "dataset" / "dataset"
+
+DATASET_DIR = DATA_ROOT / "dataset" / "dataset"
 
 
 def list_images(raw_dir: Path = RAW_DIR) -> list[str]:
@@ -28,19 +33,30 @@ def list_images(raw_dir: Path = RAW_DIR) -> list[str]:
     )
 
 
-def build_index(embedder: CLIPEmbedder, raw_dir: Path = RAW_DIR):
-    """Embed every image in raw_dir. Returns (paths, matrix of shape (N, dim))."""
+def build_index(embedder, raw_dir=RAW_DIR):
     rel_paths = list_images(raw_dir)
+
+    if not rel_paths:
+        raise ValueError(f"No supported images found in: {raw_dir}")
+
     valid, vectors = [], []
 
     for i, rel in enumerate(rel_paths, 1):
         try:
-            vectors.append(embedder.encode_image(raw_dir / rel))
+            embedding = embedder.encode_image(raw_dir / rel)
+            vectors.append(embedding)
             valid.append(rel)
-        except Exception as exc:  # corrupt or unsupported file
-            print(f"skipped {rel}: {exc}")
+
+        except Exception as exc:
+            print(f"Skipped {rel}: {exc}")
+
         if i % 100 == 0:
-            print(f"embedded {i}/{len(rel_paths)}")
+            print(f"Processed {i}/{len(rel_paths)} images")
+
+    if not vectors:
+        raise ValueError(
+            f"No valid image embeddings could be generated from: {raw_dir}"
+        )
 
     return valid, np.stack(vectors).astype(np.float32)
 
@@ -60,18 +76,46 @@ def load_or_build_index(embedder: CLIPEmbedder):
     return paths, matrix
 
 
-def search(
-    query_vec: np.ndarray,
-    matrix: np.ndarray,
-    k: int = 5,
-    exclude: int | None = None,
-):
-    """Top-k (index, score). Vectors are L2-normalized, so dot product = cosine."""
+def search(query_vec, matrix, k=5, exclude=None):
+    query_vec = np.asarray(query_vec, dtype=np.float32)
+    matrix = np.asarray(matrix, dtype=np.float32)
+
+    if not isinstance(k, int) or isinstance(k, bool) or k <= 0:
+        raise ValueError("k must be a positive integer")
+
+    if query_vec.ndim != 1:
+        raise ValueError("query_vec must be a one-dimensional vector")
+
+    if matrix.ndim != 2:
+        raise ValueError("matrix must be a two-dimensional array")
+
+    if matrix.shape[0] == 0:
+        raise ValueError("Cannot search an empty embedding matrix")
+
+    if matrix.shape[1] == 0 or query_vec.shape[0] != matrix.shape[1]:
+        raise ValueError("Query and embedding dimensions must match")
+
+    if not np.isfinite(query_vec).all() or not np.isfinite(matrix).all():
+        raise ValueError("Embeddings must contain only finite values")
+
     scores = matrix @ query_vec
+
     if exclude is not None:
+        if not isinstance(exclude, int) or isinstance(exclude, bool):
+            raise ValueError("exclude must be an integer index")
+
+        if exclude < 0 or exclude >= len(scores):
+            raise ValueError("exclude index is out of range")
+
         scores[exclude] = -np.inf
+
     top = np.argsort(-scores)[:k]
-    return [(int(i), float(scores[i])) for i in top]
+
+    return [
+        (int(i), float(scores[i]))
+        for i in top
+        if np.isfinite(scores[i])
+    ]
 
 
 def extract_metadata(image_path: Path, dataset_root: Path) -> dict:
@@ -92,5 +136,7 @@ if __name__ == "__main__":
 
     print("\nSample image metadata:")
     print(json.dumps(metadata, indent=4))
+
+
 
 
