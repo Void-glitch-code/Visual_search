@@ -1,68 +1,67 @@
 # Visual Search System
-<img width="846" height="629" alt="PutKLtuzrDe0HcFm03ewYtgbWdEV8J-XDJMmOqe5_KXO_XeMxY70djsFWoY6d0hdd8dCGFvyvIE47USNUdUNHVbtGcdZbfB5FbDve_yrHByRTMZkUAf5_bXf53lOpxF46Rjq2Q1lRhvhDBnPW-f9wURwu20CGgZPCXc4Autj0r-RsUdPMlDS7bC7_F0RGzPD" src="https://github.com/user-attachments/assets/2bb1ad95-52ea-468c-9d8e-1a41217f0356" />
 
+A CLIP-powered visual similarity search system for footwear. Upload a footwear image and retrieve visually similar images from a 50,025-image dataset using deep image embeddings and approximate nearest-neighbour search.
 
-A CLIP-powered visual similarity search engine for footwear. Upload a footwear image and retrieve visually similar images from a 50,025-image dataset using deep image embeddings and approximate nearest-neighbour search.
-
-> **Status:** Working end-to-end development prototype. React, FastAPI, CLIP inference, PostgreSQL/pgvector retrieval, and dataset image delivery have been integrated and tested locally. Security hardening, image moderation, broader evaluation, and deployment preparation remain planned work.
+> **Project status:** Local development prototype. The core React/Vite–FastAPI–CLIP–PostgreSQL/pgvector search flow has been integrated locally. Backend lifecycle, image validation, API security, Redis-backed rate limiting, health checks, and CORS have been exercised through private local tests. Resource-hardening work is still in progress; this is not a production deployment.
 
 ## Overview
 
-1. A user uploads a footwear image through the React interface.
-2. FastAPI validates and decodes the image.
-3. CLIP ViT-B/32 generates a 512-dimensional embedding.
-4. PostgreSQL/pgvector retrieves nearest neighbours using cosine distance and HNSW.
-5. FastAPI returns result metadata, similarity scores, and image URLs.
-6. React displays the actual retrieved dataset images.
-
-## System Architecture
-
-<img width="1774" height="887" alt="Visual Search System Architecture" src="https://github.com/user-attachments/assets/62b1efb0-dabe-4e2c-8d19-556ee56d10c5" />
-The system uses CLIP embeddings and PostgreSQL with pgvector
-to retrieve visually similar footwear images from a dataset
-of 50,025 images.   
+1. A user uploads a footwear image through the React interface or API.
+2. FastAPI checks the declared MIME type, file size, image format, integrity, and dimensions.
+3. CLIP ViT-B/32 generates a normalised 512-dimensional image embedding.
+4. PostgreSQL with pgvector retrieves nearest neighbours using cosine distance and an HNSW index.
+5. FastAPI returns result metadata, similarity scores, and dataset image URLs.
+6. React displays the retrieved dataset images.
 
 This is an **image retrieval system**, not an e-commerce application. Retailer links, prices, carts, and purchasing are not implemented.
 
 ## Architecture
 
 ```text
-React + Vite
-    |
-    | image upload
-    v
-FastAPI
-    |
-    +----> Image validation / decoding
-    |
-    v
-CLIP ViT-B/32 ----> 512-dimensional embedding
-    |
-    v
-PostgreSQL + pgvector
-    |
-    +----> HNSW approximate nearest-neighbour search
-    |
-    v
-FastAPI image-serving endpoint
-    |
-    v
-React results grid
+React + Vite (localhost:5173)
+          |
+          | multipart image upload
+          v
+       FastAPI (localhost:8000)
+          |
+          +----> Redis-backed Leaky Bucket rate limiter
+          |
+          +----> Image validation and decoding
+          |
+          v
+    CLIP ViT-B/32
+    512-dimensional embedding
+          |
+          v
+  PostgreSQL 16 + pgvector
+          |
+          +----> HNSW approximate nearest-neighbour search
+          |
+          v
+       FastAPI
+          |
+          +----> Dataset image-serving endpoint
+          |
+          v
+    React results grid
 ```
+
+Redis is a required dependency for API rate limiting. If Redis is unavailable, protected endpoints fail closed rather than silently accepting unmetered requests.
 
 ## Technology stack
 
 | Layer | Technology |
 |---|---|
 | Frontend | React, Vite, JavaScript, CSS |
-| HTTP client / icons | Axios, Lucide React |
-| Backend | Python, FastAPI, Uvicorn |
+| HTTP client / UI | Axios, React Router, Recharts, Lucide React |
+| Backend | Python 3.10, FastAPI, Uvicorn |
 | Image processing | Pillow |
 | ML model | CLIP ViT-B/32 (`openai/clip-vit-base-patch32`) |
 | Embeddings | NumPy, 512-dimensional float32 vectors |
 | Database | PostgreSQL 16, pgvector 0.8.7 |
 | Vector index | HNSW with cosine distance |
-| Local database runtime | Docker Desktop |
+| Rate limiting | Redis 7, Redis Lua script, Leaky Bucket algorithm |
+| Local services | Docker Desktop / WSL2 |
 
 ## Dataset
 
@@ -76,65 +75,61 @@ The project uses the UT Zappos50K footwear dataset.
 | Slippers | 1,283 |
 | **Total** | **50,025** |
 
-The full embedding matrix has shape `(50025, 512)`. Embeddings are float32 and L2-normalised.
+The full embedding matrix has shape `(50025, 512)`. Embeddings are float32 and L2-normalised. The generated index and dataset files are local assets and are not committed to the public repository.
 
-Generated files:
+The FastAPI image-serving endpoint currently resolves dataset images under:
 
 ```text
-data/processed/
-├── embeddings_full.npy
-├── image_paths_full.json
-└── metadata_full.json
+Image&Data/dataset/dataset/
 ```
 
-The full index has already been generated and migrated. Do not regenerate it during normal application startup.
-
-## UI (VERSION 1)
-<img width="1907" height="905" alt="Screenshot 2026-12-11 205234" src="https://github.com/user-attachments/assets/1228c912-eda6-4d3d-8b5b-e5c15aea2514" />
-
+The full index has already been generated and migrated to PostgreSQL. Do not regenerate or migrate the full index during normal application startup.
 
 ## Repository layout
 
-Representative project layout; local frontend and test filenames may differ.
+Representative layout based on the current project structure. Local test files and `pytest.ini` are intentionally excluded from Git by project choice.
 
 ```text
 Visual_search/
-├── data/
-│   ├── dataset/dataset/
-│   └── processed/
-│       ├── embeddings_full.npy
-│       ├── image_paths_full.json
-│       └── metadata_full.json
 ├── database/
 │   ├── config.py
 │   ├── connections.py
-│   ├── migrate_embeddings.py
-│   └── retrieval.py
-├── ML/
+│   ├── redis_client.py
+│   ├── retrieval.py
+│   └── migrate_embedding.py
+├── frontend/                 # React + Vite application
+├── Image&Data/
+│   └── dataset/dataset/      # Local UT Zappos50K image files
+├── models/
 │   ├── embedding.py
 │   └── similarity.py
-├── tests/
-│   └── test_retrieval_smoke.py
-├── frontend/                 # React + Vite; use your actual local folder name
-├── .env
-├── .env.example
+├── security/
+│   └── algorithms/
+│       └── leaky_bucket.py
+├── src/                      # Data preparation and evaluation scripts
+├── tests/                    # Private local test suite; intentionally gitignored
+├── .env                      # Local secrets; gitignored
+├── .env.example              # Safe configuration template
+├── .gitignore
 ├── compose.yaml
 ├── main.py
 ├── requirements.txt
 └── README.md
 ```
 
+Large dataset files, generated model/index artifacts, the Python virtual environment, test sources, and local configuration are excluded from version control according to `.gitignore`.
+
 ## Prerequisites
 
-- Python 3.10 or the compatible project environment.
+- Python 3.10 and a project virtual environment.
 - Node.js and npm compatible with the installed Vite version.
 - Docker Desktop with WSL2 on Windows, or a working Docker Engine.
-- NVIDIA GPU and compatible PyTorch CUDA installation for GPU inference. CPU inference may work but will be slower.
-- Dataset files and the generated embedding index.
+- NVIDIA GPU and a compatible PyTorch/CUDA installation for GPU inference. CPU inference may work but will be slower.
+- Local dataset assets and a populated PostgreSQL vector table.
 
 ## Configuration
 
-Create `.env` in the project root. The current local setup uses host port `5433`, mapped to PostgreSQL's container port `5432`.
+Create `.env` in the repository root. Never commit the real `.env` file. The committed `.env.example` should contain placeholders only.
 
 ```dotenv
 DB_HOST=localhost
@@ -142,32 +137,43 @@ DB_PORT=5433
 DB_NAME=visual_search
 DB_USER=visual
 DB_PASSWORD=replace_with_your_local_password
+REDIS_URL=redis://localhost:6379/0
 ```
 
-Keep `.env` out of version control. Commit `.env.example` with placeholders only. Never publish real credentials.
+The configuration loader uses `load_dotenv(..., override=False)`: environment variables already supplied by the operating system or deployment environment take precedence over values in `.env`.
+
+Do not paste credentials, connection URLs containing passwords, or secret values into issues, logs, screenshots, or documentation.
 
 ## Run locally
 
-### 1. Start PostgreSQL
+### 1. Start PostgreSQL and Redis
 
-Start the existing container:
+From the repository root:
 
 ```powershell
-docker start visual-search-db
+docker compose up -d db redis
 docker ps
 ```
 
-Check database readiness:
+Check PostgreSQL readiness:
 
 ```powershell
 docker exec -it visual-search-db pg_isready -U visual -d visual_search
 ```
 
-Do not create a replacement container or volume if the existing database contains the migrated 50,025 records.
+Check Redis:
+
+```powershell
+docker exec -it visual-search-redis redis-cli ping
+```
+
+The Compose configuration uses the existing external Docker volume `visual_search_data` for PostgreSQL persistence. Do not run `docker compose down -v` or remove that volume as part of normal development; doing so can destroy the migrated vector data.
+
+PostgreSQL is exposed locally on host port `5433` and Redis is bound to `127.0.0.1:6379`.
 
 ### 2. Start FastAPI
 
-From the project root in PowerShell:
+From the repository root in PowerShell:
 
 ```powershell
 .\venv\Scripts\Activate.ps1
@@ -187,15 +193,17 @@ Swagger documentation:
 http://localhost:8000/docs
 ```
 
-Health endpoint:
+Health/readiness endpoint:
 
 ```text
 http://localhost:8000/health
 ```
 
+The API lifespan connects to Redis and loads the CLIP model at startup. Redis connection failure prevents the application from completing startup. On shutdown, the model reference is cleared and Redis is closed.
+
 ### 3. Start React
 
-Open another terminal and move into the Vite frontend directory. If it is named `frontend`:
+Open another terminal:
 
 ```powershell
 cd frontend
@@ -203,19 +211,19 @@ npm install
 npm run dev
 ```
 
-Vite normally serves the development frontend at:
+Vite normally serves the frontend at:
 
 ```text
 http://localhost:5173
 ```
 
-If your frontend directory has another name, use that directory. Configure the frontend API base URL to point to `http://localhost:8000` for local development.
+The frontend API base URL should point to `http://localhost:8000` during local development.
 
 ## API reference
 
 ### `GET /`
 
-Basic service response.
+Returns a basic service-running response. This is not the full dependency readiness check.
 
 ```bash
 curl http://localhost:8000/
@@ -223,24 +231,27 @@ curl http://localhost:8000/
 
 ### `GET /health`
 
-Reports service and model status. Example response:
+Checks whether the CLIP model is loaded and Redis responds to `PING`. It returns HTTP `200` only when both are available; otherwise it returns HTTP `503`.
+
+Example healthy response:
 
 ```json
 {
   "status": "ok",
   "service": "visual-search-api",
   "model_loaded": true,
+  "redis_available": true,
   "device": "cuda"
 }
 ```
 
-The device depends on the local PyTorch configuration.
+Possible states include `ok`, `starting`, and `degraded`. The device depends on the local PyTorch configuration.
 
 ### `POST /api/v1/embed`
 
-Generates an embedding for an uploaded image. This is useful for testing the embedding pipeline separately from database retrieval.
+Validates an uploaded image and generates its CLIP embedding without querying the vector database.
 
-Supported formats: JPEG, PNG, WebP. Maximum upload size: 10 MB.
+Supported formats: JPEG, PNG, and WebP. Maximum image file size: 10 MiB. Maximum decoded image dimensions: 20,000,000 pixels.
 
 ```bash
 curl -X POST "http://localhost:8000/api/v1/embed" \
@@ -264,10 +275,8 @@ Generates an embedding and searches PostgreSQL for similar dataset images.
 
 | Parameter | Type | Constraint | Default |
 |---|---|---|---:|
-| `file` | File | JPEG, PNG, WebP; max 10 MB | Required |
+| `file` | File | JPEG, PNG, WebP; max 10 MiB | Required |
 | `top_k` | Integer | 1–50 | 10 |
-
-Example:
 
 ```bash
 curl -X POST "http://localhost:8000/api/v1/search?top_k=10" \
@@ -304,42 +313,21 @@ Actual results depend on the uploaded image and indexed dataset. Similarity valu
 
 ### `GET /api/v1/images/{image_path:path}`
 
-Serves a dataset image. The `image_url` returned by search can be used by the frontend to load the result.
+Serves an image from the local dataset. The route resolves the requested path and checks that it remains inside the configured dataset root, validates the file extension, and verifies that the file exists.
 
-Example:
+The `image_url` returned by search can be used by the frontend to load a result image.
 
-```text
-http://localhost:8000/api/v1/images/Shoes/Sneakers%20and%20Athletic%20Shoes/Example/123.jpg
-```
+## Retrieval implementation
 
-The route must resolve requested paths under the configured dataset root and reject paths escaping that root.
+### CLIP embeddings
 
-## How retrieval works
+`models/embedding.py` contains the CLIP image-embedding implementation. The API loads the model once during FastAPI lifespan startup rather than reloading it for every request. Embeddings are 512-dimensional and L2-normalised.
 
-### Generate an embedding
+### PostgreSQL and pgvector
 
-`ML/embedding.py` contains the `CLIPEmbedder`. It loads the pretrained model and processor, selects CUDA when available, and returns normalised image embeddings.
+The retrieval module validates the embedding dimension and `top_k` range, converts the embedding to pgvector's `Vector` type, and uses parameterised SQL for nearest-neighbour retrieval.
 
-Simplified usage:
-
-```python
-from PIL import Image
-from ML.embedding import CLIPEmbedder
-
-embedder = CLIPEmbedder()
-image = Image.open("shoe.jpg").convert("RGB")
-query_embedding = embedder.encode_image(image)
-
-print(query_embedding.shape)  # (512,)
-```
-
-The API loads the model once during FastAPI lifespan startup, not once per request.
-
-### Query PostgreSQL
-
-The retrieval module validates the vector dimension, converts it to pgvector's `Vector` type, and searches by cosine distance.
-
-Simplified SQL:
+Simplified query:
 
 ```sql
 SELECT
@@ -367,15 +355,56 @@ WITH (m = 16, ef_construction = 64);
 ANALYZE image_embeddings;
 ```
 
-The retrieval code currently applies:
+The retrieval code currently applies a local `hnsw.ef_search` setting of `40`. These are the existing experimental settings; change them only through controlled benchmarks.
 
-```sql
-SET LOCAL hnsw.ef_search = 40;
+## Rate limiting and resource controls
+
+The API uses Redis-backed Leaky Bucket rate limiting. Search and embedding endpoints have separate Redis buckets.
+
+| Endpoint | Bucket capacity | Leak interval |
+|---|---:|---:|
+| `/api/v1/search` | 10 | 6 seconds per token |
+| `/api/v1/embed` | 20 | 3 seconds per token |
+
+The leak interval is the interval at which bucket occupancy decays; these values should not be interpreted as fixed-window quotas. The Redis operation uses a Lua script for atomic evaluation and Redis server time for consistent timing across workers.
+
+- Requests rejected by the limiter receive HTTP `429` and a `Retry-After` header.
+- Redis unavailable or uninitialised causes protected requests to fail closed with HTTP `503`.
+- The client identity currently uses `Request.client.host`. When deploying behind a reverse proxy, configure trusted proxy handling; do not blindly trust arbitrary `X-Forwarded-For` values.
+
+## Image upload protections
+
+The upload pipeline currently enforces:
+
+- JPEG, PNG, and WebP MIME-type allowlisting.
+- A check that the actual decoded image format matches the declared MIME type.
+- A 10 MiB per-image file-size limit.
+- A 20,000,000-pixel dimension limit.
+- Pillow image integrity verification before decoding for inference.
+- Rejection of corrupted or unsupported image data.
+- Conversion of successfully validated images to RGB before CLIP inference.
+
+The dataset image-serving route also checks path containment, supported extensions, and file existence.
+
+**Request-body limit note:** the per-image 10 MiB validation is implemented. A separate limit on the entire incoming multipart HTTP request body is still being evaluated and must be verified before claiming that oversized bodies are rejected before multipart parsing. Production deployment should also configure a request-body limit at the reverse proxy or ingress layer.
+
+## CORS and browser access
+
+The current local CORS policy is restricted to the Vite development origin:
+
+```text
+http://localhost:5173
 ```
 
-These are the existing experimental settings. Change them only through controlled benchmarks.
+Current policy:
 
-## Database state
+- Allowed methods: `GET`, `POST`.
+- Allowed request header: `Content-Type`.
+- Browser credentials: disabled (`allow_credentials=False`).
+
+CORS is a browser-enforced cross-origin policy, not authentication. It does not stop direct requests from command-line tools or other non-browser clients.
+
+## Database state and persistence
 
 PostgreSQL 16 and pgvector 0.8.7 are used. The extension can be checked with:
 
@@ -392,25 +421,23 @@ Previously completed integrity checks confirmed:
 - No null embeddings, paths, or metadata.
 - Database category counts match the source dataset.
 
-The migration script is `database/migrate_embeddings.py`. It used batched inserts and `ON CONFLICT DO NOTHING`. Inspect the database state and migration script before rerunning a full migration.
+The migration script is `database/migrate_embedding.py`. It uses batched parameterised inserts and `ON CONFLICT (image_path) DO NOTHING`. Inspect the database state and migration script before rerunning a full migration.
 
-## Testing
+## Testing and verification
 
-The retrieval smoke test is located at:
+The automated test suite and `pytest.ini` are intentionally kept private and excluded from the public Git repository. This is a repository-publishing choice; the project documentation records the areas tested without publishing the individual test cases.
 
-```text
-tests/test_retrieval_smoke.py
-```
+Recorded local verification runs (separate batches; counts overlap and must not be added together):
 
-Run it from the project root with the virtual environment activated:
+| Verification batch | Result |
+|---|---:|
+| Health, lifespan, rate-limiting, and API security regression | 17 passed |
+| Day 11 image validation, database query safety, API error exposure, logging security, and API security batch | 25 passed |
+| CORS policy tests | 6 passed |
 
-```powershell
-python -m pytest tests/test_retrieval_smoke.py -v
-```
+Coverage includes image-format mismatch, corrupted images, unsupported MIME types, upload-size and pixel limits, decompression-bomb exception handling, path traversal, request schema validation, SQL parameterisation, database error exposure, safe request logging, Redis rate-limit behaviour, lifespan cleanup, health readiness, and CORS preflight behaviour.
 
-The test loads CLIP, embeds a real dataset image, queries PostgreSQL, and checks that results are returned. It verifies the integration path for that test case; it does not establish human-rated retrieval quality.
-
-Additional automated API, moderation, rate-limit, and security tests are planned.
+The results above are local development test runs, not a published or independently reproducible test report. The full private test suite should be run again after subsequent code changes.
 
 ## Initial performance experiment
 
@@ -426,73 +453,84 @@ The initial benchmark compared exact PostgreSQL search with HNSW approximate sea
 | Mean Recall@10 against exact search | 99.50% |
 | Mean overlap | 9.95 / 10 |
 
-This was a small initial experiment, not a production performance guarantee. Recall@10 measures agreement with exact vector search; it does not measure human-perceived visual relevance. A similarity score of `0.86` does not mean an 86% probability of a correct match.
+This was a small initial experiment, not a production performance guarantee. Recall@10 measures agreement with exact vector search; it does not measure human-rated visual relevance. A similarity score of `0.86` does not mean an 86% probability of a correct match.
 
-## Security and known limitations
+## Security posture and known limitations
 
-This is currently a local development prototype and should not be exposed publicly as-is.
+This is a local development prototype and should not be exposed publicly as-is.
 
-Week 2 security work is planned to include:
+Completed and locally tested work includes:
 
-- Image moderation before CLIP inference.
-- Evaluation of explicit-content detection thresholds and false positives/negatives.
-- Stronger file validation and malformed-image handling.
-- Decompression-bomb and oversized-image tests.
-- Path traversal tests for image serving.
-- API rate limiting and abuse testing.
-- CORS restriction to intended origins.
-- Secrets and error-message review.
-- Automated API, database, and security tests.
+- Image MIME, file-format, corruption, size, and pixel-dimension validation.
+- Dataset image path-containment checks and extension validation.
+- Redis-backed endpoint-specific rate limiting with fail-closed behaviour.
+- Redis and CLIP lifecycle cleanup during shutdown and startup failure.
+- Readiness checks for CLIP and Redis.
+- Parameterised retrieval queries and `top_k` validation.
+- Generic API error responses for internal database failures.
+- Request logging that uses route templates and avoids logging uploaded filenames or unmatched raw URL paths.
+- Restricted local CORS policy.
+- `.env` excluded from Git; `.env.example` is intended for safe placeholders.
 
-Image moderation is probabilistic and cannot guarantee detection of every prohibited image. It must be evaluated on representative test cases.
+Remaining limitations and hardening work:
 
-Other limitations:
-
+- Whole-request/multipart body-size enforcement has not yet been fully verified.
+- Concurrent upload and inference resource behaviour still needs broader testing.
+- Image moderation and representative false-positive/false-negative evaluation are not documented as completed features.
 - Human-rated retrieval quality has not yet been evaluated systematically.
 - The initial performance benchmark is small.
-- The API currently opens a new PostgreSQL connection per retrieval; pooling has not been implemented.
-- Concurrent GPU inference and multi-user behaviour need testing.
-- Authentication, production monitoring, deployment security, and public deployment are not complete.
+- The API currently opens a PostgreSQL connection per retrieval; connection pooling has not been implemented.
+- Authentication and user-level access control are not implemented.
+- Production monitoring, deployment hardening, and public deployment are not complete.
+- Trusted proxy configuration must be addressed before deployment behind a reverse proxy.
 - Dataset licensing and usage terms should be reviewed before public deployment or redistribution.
 
 ## Roadmap
 
-### Week 2 — Backend hardening, security and moderation
-- Audit API and image-serving attack surfaces.
-- Evaluate and integrate moderation before embedding generation.
-- Test malformed, oversized, malicious, and inappropriate uploads.
-- Add rate limiting and review CORS and secrets.
-- Expand automated API, database, and security tests.
-- Run end-to-end regression tests.
+### Current phase — Resource and deployment hardening
 
-### Week 3 — Retrieval quality and performance
+- Complete request-body size enforcement and test behaviour with and without `Content-Length`.
+- Review concurrent upload, temporary-file, memory, and inference resource consumption.
+- Complete access-control and secrets-management checks.
+- Run the private regression suite after resource-control changes.
+
+### Retrieval quality and performance
+
 - Build a repeatable evaluation query set.
-- Inspect Top-5 and Top-10 results across categories.
+- Inspect Top-5 and Top-10 results across footwear categories.
 - Collect human relevance judgements.
 - Benchmark end-to-end API latency.
 - Evaluate HNSW settings through controlled experiments.
 
-### Week 4 — Frontend refinement
-- Improve responsive layout and interaction states.
-- Add image-loading fallbacks and clearer errors.
-- Refine result presentation.
-- Consider category and subcategory filters if supported by the API.
+### Frontend refinement
 
-### Week 5 — Containerisation
+- Continue the planned orange/black and frosted-glass dashboard redesign.
+- Improve responsive layout and interaction states.
+- Add image-loading fallbacks and clearer error states.
+- Refine result presentation and category filtering where supported by the API.
+
+### Containerisation and portfolio readiness
+
 - Create backend and frontend Dockerfiles.
 - Improve Docker Compose configuration and health checks.
 - Document environment variables, database initialisation, and persistence.
-- Test clean startup through Docker Compose.
-
-### Week 6 — Documentation and portfolio readiness
-- Complete architecture and data-flow documentation.
-- Document setup, API contracts, model, dataset, and database.
-- Publish reproducible benchmark methodology and limitations.
-- Review repository hygiene and prepare a demonstration.
+- Complete architecture, data-flow, API, dataset, model, and benchmark documentation.
+- Review repository hygiene and prepare a reproducible demonstration.
 
 ### Future direction — Product catalogue integration
 
 Retailer buying links are a possible future extension, not part of the current implementation. UT Zappos50K is an image retrieval dataset, not a live product catalogue. This feature would require a separate product catalogue, product-to-image matching, reliable retailer data, and link verification.
+
+## Development notes
+
+- Keep `.env` out of Git.
+- Keep the full test suite and `pytest.ini` private according to the current repository policy; document coverage and results without publishing the test implementation.
+- Do not regenerate the full embedding index unless intentionally rebuilding it.
+- Preserve the existing `visual_search_data` Docker volume; do not remove it during routine cleanup.
+- Keep Visual Search on CLIP + PostgreSQL + pgvector + HNSW.
+- Do not interpret cosine similarity as a probability.
+- Do not claim human relevance based only on ANN recall.
+- Do not claim whole-request body protection until its middleware/server-layer behaviour has been tested.
 
 ## Acknowledgements
 
@@ -500,4 +538,5 @@ Retailer buying links are a possible future extension, not part of the current i
 - OpenAI CLIP ViT-B/32 model (`openai/clip-vit-base-patch32`).
 - Hugging Face Transformers.
 - PostgreSQL and pgvector.
-- FastAPI and React ecosystems.
+- FastAPI, Starlette, Redis, and React ecosystems.
+
