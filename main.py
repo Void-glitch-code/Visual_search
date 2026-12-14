@@ -25,6 +25,7 @@ from database.redis_client import connect_redis, close_redis, get_redis
 from redis.exceptions import RedisError
 
 from security.algorithms.leaky_bucket import enforce_leaky_bucket
+from security.request_body_limit import RequestBodyLimitMiddleware
 
 # --------------------------------------------------
 # Logging configuration
@@ -53,6 +54,7 @@ DATASET_ROOT = (
 
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 20_000_000
+MAX_REQUEST_BODY_SIZE=MAX_UPLOAD_SIZE+(1024*1024)
 
 ALLOWED_MIME_TYPES = {
     "image/jpeg",
@@ -290,11 +292,15 @@ async def request_logging_middleware(
 # --------------------------------------------------
 # CORS configuration
 # --------------------------------------------------
+app.add_middleware(
+    RequestBodyLimitMiddleware,
+    max_body_size=MAX_REQUEST_BODY_SIZE,
+)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173"],
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
