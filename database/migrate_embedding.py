@@ -8,11 +8,10 @@ from psycopg.types.json import Jsonb
 
 from database.connections import get_connection
 
-
-EMBEDDINGS_FILE = "data/processed/embeddings_full.npy"
-PATHS_FILE = "data/processed/image_paths_full.json"
-METADATA_FILE = "data/processed/metadata_full.json"
-
+from src.config import PROCESSED_DIR
+EMBEDDINGS_FILE = PROCESSED_DIR / "embeddings_full.npy"
+PATHS_FILE = PROCESSED_DIR / "image_paths_full.json"
+METADATA_FILE = PROCESSED_DIR / "metadata_full.json"
 BATCH_SIZE = 500
 
 

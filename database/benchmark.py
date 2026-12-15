@@ -2,8 +2,7 @@
 import json
 import time
 import numpy as np
-
-from pathlib import Path
+from src.config import PROCESSED_DIR
 from statistics import mean, median
 
 from pgvector import Vector
@@ -12,10 +11,10 @@ from pgvector.psycopg import register_vector
 from database.connections import get_connection
 
 
-ROOT = Path(__file__).resolve().parents[1]
 
-EMBEDDINGS_FILE = ROOT / "data/processed/embeddings_full.npy"
-PATHS_FILE = ROOT / "data/processed/image_paths_full.json"
+
+EMBEDDINGS_FILE = PROCESSED_DIR / "embeddings_full.npy"
+PATHS_FILE = PROCESSED_DIR / "image_paths_full.json"
 
 TOP_K = 10
 QUERY_COUNT = 20

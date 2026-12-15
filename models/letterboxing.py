@@ -6,10 +6,11 @@ import numpy as np
 from PIL import Image, ImageOps
 
 from models.embedding import CLIPEmbedder
+from src.config import PROCESSED_DIR, DATASET_DIR
 
-ROOT = Path(__file__).resolve().parents[1]
-DATASET = ROOT / "data" / "dataset" / "dataset"
-PROCESSED = ROOT / "data" / "processed"
+DATASET = DATASET_DIR
+PROCESSED = PROCESSED_DIR
+
 
 PATHS_FILE = PROCESSED / "image_paths_500.json"
 METADATA_FILE = PROCESSED / "metadata_500.json"

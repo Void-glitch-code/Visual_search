@@ -1,15 +1,15 @@
 
 import json
 import random
-from pathlib import Path
+from src.config import PROCESSED_DIR
 from collections import defaultdict
 
 import numpy as np
 
 from models.similarity import search
 
-ROOT = Path(__file__).resolve().parents[1]
-PROCESSED = ROOT / "data" / "processed"
+
+PROCESSED = PROCESSED_DIR
 
 EMBEDDINGS_FILE = PROCESSED / "embeddings_500.npy"
 PATHS_FILE = PROCESSED / "image_paths_500.json"

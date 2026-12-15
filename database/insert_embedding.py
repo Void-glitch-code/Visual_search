@@ -7,10 +7,11 @@ from psycopg.types.json import Jsonb
 
 from database.connections import get_connection
 from pgvector.psycopg import register_vector
+from src.config import PROCESSED_DIR
 
-EMBEDDINGS_FILE = "data/processed/embeddings_full.npy"
-PATHS_FILE = "data/processed/image_paths_full.json"
-METADATA_FILE = "data/processed/metadata_full.json"
+EMBEDDINGS_FILE = PROCESSED_DIR / "embeddings_full.npy"
+PATHS_FILE = PROCESSED_DIR / "image_paths_full.json"
+METADATA_FILE = PROCESSED_DIR / "metadata_full.json"
 
 
 def insert_sample(batch_size=10):
