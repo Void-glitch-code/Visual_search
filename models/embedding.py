@@ -1,3 +1,5 @@
+
+from itertools import islice
 from pathlib import Path
 from typing import Iterable, Union
 
@@ -6,6 +8,7 @@ import torch
 from PIL import Image
 from transformers import CLIPModel, CLIPProcessor
 
+
 ImageInput = Union[str, Path, Image.Image]
 
 
@@ -13,96 +16,274 @@ class CLIPEmbedder:
     MODEL_NAME = "openai/clip-vit-base-patch32"
 
     def __init__(self, model_name: str = MODEL_NAME):
-        self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+        self.device = torch.device(
+            "cuda" if torch.cuda.is_available() else "cpu"
+        )
 
-        self.processor = CLIPProcessor.from_pretrained(model_name, use_fast=False)
+        self.processor = CLIPProcessor.from_pretrained(
+            model_name,
+            use_fast=False,
+        )
+
         self.model = CLIPModel.from_pretrained(model_name)
         self.model.to(self.device)
         self.model.eval()
 
-        self.dim: int = self.model.config.projection_dim  # 512 for ViT-B/32
+        self.dim = self.model.config.projection_dim
+
+        if not isinstance(self.dim, int) or self.dim <= 0:
+            raise RuntimeError(
+                f"Invalid CLIP projection dimension: {self.dim}"
+            )
 
     @staticmethod
     def _load(image: ImageInput) -> Image.Image:
+        """Load an image safely and return an independent RGB image."""
+
         if isinstance(image, (str, Path)):
-            with Image.open(image) as img:
-                image = img.copy()
-        elif not isinstance(image, Image.Image):
+            image_path = Path(image)
+
+            try:
+                with Image.open(image_path) as img:
+                    image = img.copy()
+            except (OSError, ValueError) as exc:
+                raise ValueError(
+                    f"Unable to load image: {image_path}"
+                ) from exc
+
+        elif isinstance(image, Image.Image):
+            image = image.copy()
+
+        else:
             raise TypeError(
                 "image must be a path or PIL.Image.Image"
             )
+
+        if image.width <= 0 or image.height <= 0:
+            raise ValueError("Image dimensions must be positive.")
 
         if image.mode in ("RGBA", "LA") or (
             image.mode == "P" and "transparency" in image.info
         ):
             image = image.convert("RGBA")
+
             background = Image.new(
-                "RGBA", image.size, (255, 255, 255, 255)
+                "RGBA",
+                image.size,
+                (255, 255, 255, 255),
             )
-            image = Image.alpha_composite(background, image)
+
+            image = Image.alpha_composite(
+                background,
+                image,
+            )
 
         return image.convert("RGB")
 
+    def _validate_features(
+        self,
+        features: torch.Tensor,
+        expected_rows: int,
+    ) -> None:
+        """Validate CLIP output before converting it to NumPy."""
+
+        if not isinstance(features, torch.Tensor):
+            raise TypeError("CLIP returned an invalid feature object.")
+
+        if features.ndim != 2:
+            raise RuntimeError(
+                f"Expected 2D features, got shape {tuple(features.shape)}"
+            )
+
+        if features.shape != (expected_rows, self.dim):
+            raise RuntimeError(
+                f"Expected feature shape ({expected_rows}, {self.dim}), "
+                f"got {tuple(features.shape)}"
+            )
+
+        if not torch.isfinite(features).all().item():
+            raise RuntimeError("CLIP produced non-finite embeddings.")
+
+        norms = torch.linalg.vector_norm(features, ord=2, dim=1)
+
+        if torch.any(norms <= 0).item():
+            raise RuntimeError("CLIP produced zero-length embeddings.")
+
     def encode_images(
-        self, images: Iterable[ImageInput], batch_size: int = 32
+        self,
+        images: Iterable[ImageInput],
+        batch_size: int = 32,
     ) -> np.ndarray:
-        if batch_size<=0:
-            raise ValueError("batch_size must be greater than zero")
-        """Return an (N, dim) float32 array of L2-normalized embeddings."""
-        images = list(images)
+        """
+        Return an (N, dim) float32 array of L2-normalised embeddings.
+
+        Inputs are consumed in bounded batches. Invalid images raise
+        an exception so callers can handle or retry them individually.
+        """
+
+        if (
+            not isinstance(batch_size, int)
+            or isinstance(batch_size, bool)
+            or batch_size <= 0
+        ):
+            raise ValueError(
+                "batch_size must be a positive integer."
+            )
+
+        if images is None:
+            raise TypeError("images cannot be None.")
+
+        image_iterator = iter(images)
         chunks = []
 
-        for start in range(0, len(images), batch_size):
-            batch = [self._load(x) for x in images[start : start + batch_size]]
-            inputs = self.processor(images=batch, return_tensors="pt").to(self.device)
+        with torch.inference_mode():
+            while True:
+                batch_inputs = list(
+                    islice(image_iterator, batch_size)
+                )
 
-            with torch.inference_mode():
-                features = self.model.get_image_features(**inputs)
+                if not batch_inputs:
+                    break
 
-            features = torch.nn.functional.normalize(features,p=2,dim=1)
-            chunks.append(features.cpu().numpy().astype(np.float32))
+                batch = [
+                    self._load(image)
+                    for image in batch_inputs
+                ]
+
+                try:
+                    inputs = self.processor(
+                        images=batch,
+                        return_tensors="pt",
+                    ).to(self.device)
+
+                    features = self.model.get_image_features(
+                        **inputs
+                    )
+
+                    features = torch.nn.functional.normalize(
+                        features.float(),
+                        p=2,
+                        dim=1,
+                    )
+
+                    self._validate_features(
+                        features,
+                        expected_rows=len(batch),
+                    )
+
+                    chunks.append(
+                        features.cpu().numpy().astype(
+                            np.float32,
+                            copy=False,
+                        )
+                    )
+
+                finally:
+                    for image in batch:
+                        image.close()
 
         if not chunks:
-            return np.empty((0, self.dim), dtype=np.float32)
-        return np.concatenate(chunks)
+            return np.empty(
+                (0, self.dim),
+                dtype=np.float32,
+            )
+
+        result = np.concatenate(chunks, axis=0)
+
+        if result.dtype != np.float32:
+            result = result.astype(np.float32)
+
+        if not np.isfinite(result).all():
+            raise RuntimeError(
+                "Generated embeddings contain non-finite values."
+            )
+
+        return result
 
     def encode_image(self, image: ImageInput) -> np.ndarray:
-        """Return a (dim,) float32 L2-normalized embedding."""
+        """Return one (dim,) float32 L2-normalised embedding."""
+
         return self.encode_images([image])[0]
-    
-    def compare_text(self, image: ImageInput, prompts: list[str]) -> np.ndarray:
-    
 
-        if not prompts:
-            raise ValueError("At least one text prompt is required.")
+    def compare_text(
+        self,
+        image: ImageInput,
+        prompts: list[str],
+    ) -> np.ndarray:
+        """Calculate cosine similarities between an image and text prompts."""
 
-        image = self._load(image)
+        if not isinstance(prompts, list) or not prompts:
+            raise ValueError(
+                "prompts must be a non-empty list of strings."
+            )
 
-        image_inputs = self.processor(
-        images=image,
-        return_tensors="pt"
-        ).to(self.device)
+        if any(
+            not isinstance(prompt, str) or not prompt.strip()
+            for prompt in prompts
+        ):
+            raise ValueError(
+                "Every prompt must be a non-empty string."
+            )
 
-        text_inputs = self.processor(
-        text=prompts,
-        return_tensors="pt",
-        padding=True,
-        truncation=True
-    ).to(self.device)
+        loaded_image = self._load(image)
 
-        with torch.inference_mode():
-            image_features = self.model.get_image_features(**image_inputs)
-            text_features = self.model.get_text_features(**text_inputs)
+        try:
+            image_inputs = self.processor(
+                images=loaded_image,
+                return_tensors="pt",
+            ).to(self.device)
 
-        image_features = torch.nn.functional.normalize(
-        image_features, p=2, dim=1
-    )
+            text_inputs = self.processor(
+                text=prompts,
+                return_tensors="pt",
+                padding=True,
+                truncation=True,
+            ).to(self.device)
 
-        text_features = torch.nn.functional.normalize(
-        text_features, p=2, dim=1
-    )
+            with torch.inference_mode():
+                image_features = self.model.get_image_features(
+                    **image_inputs
+                )
 
-        similarities = image_features @ text_features.T
+                text_features = self.model.get_text_features(
+                    **text_inputs
+                )
 
-        return similarities.cpu().numpy()[0]
-    
+                image_features = torch.nn.functional.normalize(
+                    image_features.float(),
+                    p=2,
+                    dim=1,
+                )
+
+                text_features = torch.nn.functional.normalize(
+                    text_features.float(),
+                    p=2,
+                    dim=1,
+                )
+
+                self._validate_features(
+                    image_features,
+                    expected_rows=1,
+                )
+
+                self._validate_features(
+                    text_features,
+                    expected_rows=len(prompts),
+                )
+
+                similarities = image_features @ text_features.T
+
+            result = similarities.cpu().numpy()[0].astype(
+                np.float32,
+                copy=False,
+            )
+
+            if not np.isfinite(result).all():
+                raise RuntimeError(
+                    "Text similarity scores contain non-finite values."
+                )
+
+            return result
+
+        finally:
+            loaded_image.close()
