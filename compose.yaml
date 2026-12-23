@@ -11,7 +11,9 @@ services:
       POSTGRES_DB: "${DB_NAME}"
 
     ports:
-      - "5433:5432"
+    - "127.0.0.1:5433:5432"
+
+      
 
     volumes:
       - visual_search_data:/var/lib/postgresql/data
