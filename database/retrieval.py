@@ -1,4 +1,6 @@
 
+import numpy as np
+
 from pgvector import Vector
 from pgvector.psycopg import register_vector
 
@@ -6,18 +8,38 @@ from database.connections import get_connection
 
 
 TOP_K_DEFAULT = 10
-EF_SEARCH = 40
+EF_SEARCH = 80
+EMBEDDING_DIM = 512
+MAX_TOP_K = 50
 
 
 def search_similar_images(query_embedding, top_k=TOP_K_DEFAULT):
+    """
+    Retrieve the most similar images using PostgreSQL HNSW search.
+    """
 
-    if len(query_embedding) != 512:
-        raise ValueError("Expected a 512-dimensional embedding.")
+    # Validate top_k.
+    if isinstance(top_k, bool) or not isinstance(top_k, int):
+        raise ValueError("top_k must be an integer.")
 
-    if not 1 <= top_k <= 50:
+    if not 1 <= top_k <= MAX_TOP_K:
         raise ValueError("top_k must be between 1 and 50.")
 
-    vector = Vector(query_embedding.tolist())
+    # Validate embedding.
+    embedding = np.asarray(query_embedding, dtype=np.float32)
+
+    if embedding.shape != (EMBEDDING_DIM,):
+        raise ValueError(
+            f"Expected a {EMBEDDING_DIM}-dimensional embedding."
+        )
+
+    if not np.isfinite(embedding).all():
+        raise ValueError("Query embedding contains non-finite values.")
+
+    if np.linalg.norm(embedding) == 0:
+        raise ValueError("Query embedding cannot be a zero vector.")
+
+    vector = Vector(embedding.tolist())
 
     query = """
         SELECT
@@ -34,7 +56,6 @@ def search_similar_images(query_embedding, top_k=TOP_K_DEFAULT):
         register_vector(conn)
 
         with conn.cursor() as cursor:
-
             cursor.execute(
                 f"SET LOCAL hnsw.ef_search = {EF_SEARCH};"
             )
