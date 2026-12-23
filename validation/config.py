@@ -21,14 +21,14 @@ EMBEDDING_DIM = 512
 
 # Classification configuration
 # These values are initial placeholders, not calibrated probabilities.
-AUTO_APPROVE_THRESHOLD = 0.30
-AUTO_REJECT_THRESHOLD = 0.20
-MIN_CLASS_MARGIN = 0.03
+AUTO_APPROVE_THRESHOLD = None
+AUTO_REJECT_THRESHOLD = None
+MIN_CLASS_MARGIN = None
 
 # A candidate between reject and approve thresholds
 # goes to manual review.
-ENABLE_AUTO_APPROVAL = True
-ENABLE_AUTO_REJECTION = True
+ENABLE_AUTO_APPROVAL = False
+ENABLE_AUTO_REJECTION = False
 
 # Image validation
 MIN_IMAGE_WIDTH = 128
