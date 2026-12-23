@@ -12,6 +12,10 @@ from transformers import CLIPModel, CLIPProcessor
 ImageInput = Union[str, Path, Image.Image]
 
 
+class ImageLoadError(ValueError):
+    """Raised when an input image cannot be loaded or decoded."""
+
+
 class CLIPEmbedder:
     MODEL_NAME = "openai/clip-vit-base-patch32"
 
@@ -47,7 +51,7 @@ class CLIPEmbedder:
                 with Image.open(image_path) as img:
                     image = img.copy()
             except (OSError, ValueError) as exc:
-                raise ValueError(
+                raise ImageLoadError(
                     f"Unable to load image: {image_path}"
                 ) from exc
 
@@ -60,25 +64,40 @@ class CLIPEmbedder:
             )
 
         if image.width <= 0 or image.height <= 0:
-            raise ValueError("Image dimensions must be positive.")
-
-        if image.mode in ("RGBA", "LA") or (
-            image.mode == "P" and "transparency" in image.info
-        ):
-            image = image.convert("RGBA")
-
-            background = Image.new(
-                "RGBA",
-                image.size,
-                (255, 255, 255, 255),
+            image.close()
+            raise ImageLoadError(
+                "Image dimensions must be positive."
             )
 
-            image = Image.alpha_composite(
-                background,
-                image,
-            )
+        try:
+            if image.mode in ("RGBA", "LA") or (
+                image.mode == "P" and "transparency" in image.info
+            ):
+                rgba_image = image.convert("RGBA")
+                image.close()
 
-        return image.convert("RGB")
+                background = Image.new(
+                    "RGBA",
+                    rgba_image.size,
+                    (255, 255, 255, 255),
+                )
+
+                image = Image.alpha_composite(
+                    background,
+                    rgba_image,
+                )
+                rgba_image.close()
+
+            rgb_image = image.convert("RGB")
+            image.close()
+
+            return rgb_image
+
+        except (OSError, ValueError) as exc:
+            image.close()
+            raise ImageLoadError(
+                "Unable to convert image to RGB."
+            ) from exc
 
     def _validate_features(
         self,
@@ -88,7 +107,9 @@ class CLIPEmbedder:
         """Validate CLIP output before converting it to NumPy."""
 
         if not isinstance(features, torch.Tensor):
-            raise TypeError("CLIP returned an invalid feature object.")
+            raise TypeError(
+                "CLIP returned an invalid feature object."
+            )
 
         if features.ndim != 2:
             raise RuntimeError(
@@ -102,12 +123,20 @@ class CLIPEmbedder:
             )
 
         if not torch.isfinite(features).all().item():
-            raise RuntimeError("CLIP produced non-finite embeddings.")
+            raise RuntimeError(
+                "CLIP produced non-finite embeddings."
+            )
 
-        norms = torch.linalg.vector_norm(features, ord=2, dim=1)
+        norms = torch.linalg.vector_norm(
+            features,
+            ord=2,
+            dim=1,
+        )
 
         if torch.any(norms <= 0).item():
-            raise RuntimeError("CLIP produced zero-length embeddings.")
+            raise RuntimeError(
+                "CLIP produced zero-length embeddings."
+            )
 
     def encode_images(
         self,
@@ -117,8 +146,8 @@ class CLIPEmbedder:
         """
         Return an (N, dim) float32 array of L2-normalised embeddings.
 
-        Inputs are consumed in bounded batches. Invalid images raise
-        an exception so callers can handle or retry them individually.
+        Inputs are consumed in bounded batches. Image-loading failures
+        raise ImageLoadError so callers can handle them individually.
         """
 
         if (
@@ -145,12 +174,12 @@ class CLIPEmbedder:
                 if not batch_inputs:
                     break
 
-                batch = [
-                    self._load(image)
-                    for image in batch_inputs
-                ]
+                batch = []
 
                 try:
+                    for image in batch_inputs:
+                        batch.append(self._load(image))
+
                     inputs = self.processor(
                         images=batch,
                         return_tensors="pt",
@@ -190,15 +219,12 @@ class CLIPEmbedder:
 
         result = np.concatenate(chunks, axis=0)
 
-        if result.dtype != np.float32:
-            result = result.astype(np.float32)
-
         if not np.isfinite(result).all():
             raise RuntimeError(
                 "Generated embeddings contain non-finite values."
             )
 
-        return result
+        return result.astype(np.float32, copy=False)
 
     def encode_image(self, image: ImageInput) -> np.ndarray:
         """Return one (dim,) float32 L2-normalised embedding."""
