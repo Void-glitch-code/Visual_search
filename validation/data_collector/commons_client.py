@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import random
 import time
 from dataclasses import dataclass
 from html import unescape
@@ -24,7 +25,6 @@ class _TextExtractor(HTMLParser):
 
 
 def clean_metadata(value: Any) -> str:
-    """Convert Commons extmetadata HTML values into readable plain text."""
     if value is None:
         return ""
     if isinstance(value, dict):
@@ -38,6 +38,7 @@ def clean_metadata(value: Any) -> str:
 class CommonsFile:
     page_id: int
     title: str
+    description: str
     page_url: str
     download_url: str
     original_url: str
@@ -51,37 +52,34 @@ class CommonsFile:
 
 
 class CommonsClient:
-    """Small, sequential client for the Wikimedia Commons Action API."""
+    """Sequential Commons client with retries for API-level busy errors."""
 
-    def __init__(self, user_agent: str | None = None, request_delay: float | None = None):
-        configured_agent = user_agent or os.getenv("WIKIMEDIA_USER_AGENT", "").strip()
-        if not configured_agent:
+    def __init__(
+        self,
+        user_agent: str | None = None,
+        request_delay: float | None = None,
+        api_retries: int = 4,
+    ) -> None:
+        agent = user_agent or os.getenv("WIKIMEDIA_USER_AGENT", "").strip()
+        if not agent or not ("@" in agent or "http" in agent.lower()):
             raise ValueError(
-                "Set WIKIMEDIA_USER_AGENT to an identifiable application name and "
-                "contact method before using the collector."
+                "Set WIKIMEDIA_USER_AGENT to an identifiable application name "
+                "and contact method (email or URL)."
             )
-        self.user_agent = configured_agent
-
-        # A compliant, identifiable User-Agent should include a real contact method.
-        # Keep a conservative delay even when one is supplied.
-        if request_delay is None:
-            request_delay = 1.0 if ("@" in configured_agent or "http" in configured_agent.lower()) else 6.5
-        if request_delay < 0:
+        if api_retries < 0:
+            raise ValueError("api_retries cannot be negative")
+        self.request_delay = 1.0 if request_delay is None else request_delay
+        if self.request_delay < 0:
             raise ValueError("request_delay cannot be negative")
-        self.request_delay = request_delay
+        self.api_retries = api_retries
         self._last_request_at = 0.0
-
         self.session = requests.Session()
         self.session.headers.update({
-            "User-Agent": configured_agent,
-            "Accept": "application/json, image/avif, image/webp, image/apng, image/*, */*;q=0.8",
+            "User-Agent": agent,
+            "Accept": "application/json, image/*;q=0.9, */*;q=0.8",
         })
         retry = Retry(
-            total=4,
-            connect=4,
-            read=3,
-            status=4,
-            backoff_factor=2,
+            total=3, connect=3, read=2, status=3, backoff_factor=1.5,
             status_forcelist=(429, 500, 502, 503, 504),
             allowed_methods=frozenset({"GET"}),
             respect_retry_after_header=True,
@@ -94,39 +92,56 @@ class CommonsClient:
         self.session.close()
 
     def _wait_turn(self) -> None:
-        elapsed = time.monotonic() - self._last_request_at
-        wait_for = self.request_delay - elapsed
-        if wait_for > 0:
-            time.sleep(wait_for)
+        remaining = self.request_delay - (time.monotonic() - self._last_request_at)
+        if remaining > 0:
+            time.sleep(remaining)
         self._last_request_at = time.monotonic()
 
+    def _get_json(self, params: dict[str, Any]) -> dict[str, Any]:
+        last_error: Exception | None = None
+        for attempt in range(self.api_retries + 1):
+            try:
+                self._wait_turn()
+                response = self.session.get(API_URL, params=params, timeout=(15, 45))
+                response.raise_for_status()
+                payload = response.json()
+                error = payload.get("error")
+                if error:
+                    info = str(error.get("info", error))
+                    code = str(error.get("code", "")).lower()
+                    is_busy = (
+                        "busy" in info.lower()
+                        or code in {"maxlag", "readonly", "ratelimited"}
+                    )
+                    if is_busy and attempt < self.api_retries:
+                        delay = min(30.0, 2.0 ** (attempt + 1)) + random.uniform(0, 0.75)
+                        print(f"  [retry] Commons API busy; waiting {delay:.1f}s")
+                        time.sleep(delay)
+                        last_error = RuntimeError(info)
+                        continue
+                    raise RuntimeError(f"Wikimedia API error: {info}")
+                return payload
+            except (requests.RequestException, ValueError) as exc:
+                last_error = exc
+                if attempt >= self.api_retries:
+                    break
+                delay = min(30.0, 2.0 ** (attempt + 1)) + random.uniform(0, 0.75)
+                print(f"  [retry] API request failed; waiting {delay:.1f}s: {exc}")
+                time.sleep(delay)
+        raise RuntimeError(f"Wikimedia request failed after retries: {last_error}")
+
     def search_files(self, search_term: str, limit: int = 50) -> list[CommonsFile]:
-        if not search_term.strip():
+        if not isinstance(search_term, str) or not search_term.strip():
             raise ValueError("search_term cannot be empty")
         if not 1 <= limit <= 50:
             raise ValueError("limit must be between 1 and 50")
-
         params = {
-            "action": "query",
-            "generator": "search",
-            "gsrsearch": search_term,
-            "gsrnamespace": 6,
-            "gsrlimit": limit,
-            "prop": "imageinfo",
-            "iiprop": "url|mime|sha1|extmetadata",
-            "iiurlwidth": 1280,
-            "format": "json",
-            "formatversion": 2,
+            "action": "query", "generator": "search", "gsrsearch": search_term,
+            "gsrnamespace": 6, "gsrlimit": limit, "prop": "imageinfo",
+            "iiprop": "url|mime|sha1|extmetadata", "iiurlwidth": 1280,
+            "format": "json", "formatversion": 2,
         }
-        self._wait_turn()
-        response = self.session.get(API_URL, params=params, timeout=(15, 45))
-        response.raise_for_status()
-        payload = response.json()
-
-        if "error" in payload:
-            error = payload["error"]
-            raise RuntimeError(f"Wikimedia API error: {error.get('info', error)}")
-
+        payload = self._get_json(params)
         pages = payload.get("query", {}).get("pages", [])
         if isinstance(pages, dict):
             pages = list(pages.values())
@@ -138,34 +153,29 @@ class CommonsClient:
                 continue
             info = imageinfo[0]
             mime = str(info.get("mime", "")).lower()
-            if mime not in {"image/jpeg", "image/png", "image/webp", "image/gif"}:
+            if mime not in {"image/jpeg", "image/png", "image/webp"}:
                 continue
-
             metadata = info.get("extmetadata") or {}
             license_name = clean_metadata(metadata.get("LicenseShortName"))
-            license_url = clean_metadata(metadata.get("LicenseUrl"))
-            # Commons files should be freely reusable, but incomplete machine-readable
-            # licence metadata is not sufficient for our collector to make that decision.
             if not license_name:
                 continue
-
             title = str(page.get("title", ""))
+            description = clean_metadata(metadata.get("ImageDescription"))
             page_url = "https://commons.wikimedia.org/wiki/" + requests.utils.quote(
-                title.replace(" ", "_"), safe=":/_()'-.,"
+                title.replace(" ", "_"), safe=":/_()'!-.,"
             )
             download_url = info.get("thumburl") or info.get("url")
             original_url = info.get("url") or download_url
             if not download_url or not original_url:
                 continue
-
             try:
                 page_id = int(page["pageid"])
             except (KeyError, TypeError, ValueError):
                 continue
-
             files.append(CommonsFile(
                 page_id=page_id,
                 title=title,
+                description=description,
                 page_url=page_url,
                 download_url=str(download_url),
                 original_url=str(original_url),
@@ -174,19 +184,25 @@ class CommonsClient:
                 author=clean_metadata(metadata.get("Artist")),
                 credit=clean_metadata(metadata.get("Credit")),
                 license_name=license_name,
-                license_url=license_url,
+                license_url=clean_metadata(metadata.get("LicenseUrl")),
                 attribution_required=clean_metadata(metadata.get("AttributionRequired")),
             ))
         return files
 
     def download_bytes(self, url: str, max_bytes: int = 20 * 1024 * 1024) -> bytes:
+        if max_bytes <= 0:
+            raise ValueError("max_bytes must be positive")
         self._wait_turn()
         with self.session.get(url, stream=True, timeout=(15, 60)) as response:
             response.raise_for_status()
             content_length = response.headers.get("Content-Length")
-            if content_length and int(content_length) > max_bytes:
-                raise ValueError(f"Image exceeds {max_bytes // (1024 * 1024)} MiB limit")
-
+            if content_length:
+                try:
+                    too_large = int(content_length) > max_bytes
+                except ValueError:
+                    too_large = False
+                if too_large:
+                    raise ValueError(f"Image exceeds {max_bytes // (1024 * 1024)} MiB limit")
             chunks: list[bytes] = []
             total = 0
             for chunk in response.iter_content(chunk_size=64 * 1024):

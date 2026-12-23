@@ -35,6 +35,7 @@ Thumbs.db
 Image&Data/raw
 Image&Data/processed
 Image&Data/dataset
+Image&Data/validation
 
 #All test files
 tests/
