@@ -17,7 +17,7 @@ Upload a photograph. Get back visually similar footwear from 50,025 indexed imag
 </div>
 
 > [!NOTE]
-> This is a local development prototype, not a production-hosted service. The retrieval pipeline and backend hardening are implemented. Retrieval-quality evaluation and semantic upload validation are in progress.
+> **Development prototype:** this project currently runs locally and is not a production-hosted service. The retrieval pipeline and backend hardening are implemented; retrieval-quality evaluation and semantic upload validation remain in progress.
 
 ## Contents
 
@@ -63,9 +63,9 @@ flowchart LR
     end
 
     API <-->|rate limiting| Redis[(Redis 7)]
-    CLIP -->|512-d vector| DB[(PostgreSQL 16<br/>pgvector + HNSW)]
+    CLIP -->|512-dimensional query vector| DB[(PostgreSQL 16<br/>pgvector + HNSW)]
     DB -->|ranked matches| API
-    API -->|image files| Data[/Dataset on disk/]
+    API -->|matched image paths| Data[/Dataset on disk/]
 ```
 
 ### Search request lifecycle
@@ -90,7 +90,7 @@ sequenceDiagram
         A->>D: Cosine nearest-neighbour query
         D-->>A: Top-k matches
         A-->>C: Paths, metadata, scores, image URLs
-    end
+end
 ```
 
 ## Dataset and Indexing
@@ -250,7 +250,7 @@ npm install
 npm run dev
 ```
 
-The client runs at `http://localhost:5173`. Point its API base URL to `http://localhost:8000`.
+The client runs at `http://localhost:5173`. Configure the frontend's API base URL as `http://localhost:8000` using the environment-variable name expected by the Vite application.
 
 ## Project Structure
 
