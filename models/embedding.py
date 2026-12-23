@@ -231,6 +231,89 @@ class CLIPEmbedder:
 
         return self.encode_images([image])[0]
 
+    
+    def encode_texts(self, prompts: list[str]) -> np.ndarray:
+        """Encode and cache-ready normalised text embeddings."""
+
+        if not isinstance(prompts, list) or not prompts:
+            raise ValueError("prompts must be a non-empty list of strings.")
+
+        if any(
+            not isinstance(prompt, str) or not prompt.strip()
+            for prompt in prompts
+        ):
+            raise ValueError("Every prompt must be a non-empty string.")
+
+        text_inputs = self.processor(
+            text=prompts,
+            return_tensors="pt",
+            padding=True,
+            truncation=True,
+        ).to(self.device)
+
+        with torch.inference_mode():
+            features = self.model.get_text_features(**text_inputs)
+
+            features = torch.nn.functional.normalize(
+                features.float(),
+                p=2,
+                dim=1,
+            )
+
+            self._validate_features(
+                features,
+                expected_rows=len(prompts),
+            )
+
+        return features.cpu().numpy().astype(np.float32, copy=False)
+
+    def compare_embedding_to_text(
+        self,
+        image_embedding: np.ndarray,
+        text_embeddings: np.ndarray,
+    ) -> np.ndarray:
+        """
+        Compare an existing image embedding against cached text embeddings.
+
+        Does not run the image encoder.
+        """
+
+        image_vector = np.asarray(image_embedding, dtype=np.float32)
+        text_matrix = np.asarray(text_embeddings, dtype=np.float32)
+
+        if image_vector.shape != (self.dim,):
+            raise ValueError(
+                f"Expected image embedding shape ({self.dim},), "
+                f"got {image_vector.shape}."
+            )
+
+        if text_matrix.ndim != 2 or text_matrix.shape[1] != self.dim:
+            raise ValueError(
+                f"Text embeddings must have shape (N, {self.dim})."
+            )
+
+        if text_matrix.shape[0] == 0:
+            raise ValueError("Text embeddings cannot be empty.")
+
+        if not np.isfinite(image_vector).all():
+            raise ValueError("Image embedding contains non-finite values.")
+
+        if not np.isfinite(text_matrix).all():
+            raise ValueError("Text embeddings contain non-finite values.")
+
+        image_norm = np.linalg.norm(image_vector)
+        text_norms = np.linalg.norm(text_matrix, axis=1)
+
+        if image_norm <= 0 or np.any(text_norms <= 0):
+            raise ValueError("Embeddings must have non-zero norms.")
+
+        image_vector = image_vector / image_norm
+        text_matrix = text_matrix / text_norms[:, np.newaxis]
+
+        similarities = text_matrix @ image_vector
+
+        return similarities.astype(np.float32, copy=False)
+
     def compare_text(
         self,
         image: ImageInput,
@@ -238,78 +321,10 @@ class CLIPEmbedder:
     ) -> np.ndarray:
         """Calculate cosine similarities between an image and text prompts."""
 
-        if not isinstance(prompts, list) or not prompts:
-            raise ValueError(
-                "prompts must be a non-empty list of strings."
-            )
+        image_embedding = self.encode_image(image)
+        text_embeddings = self.encode_texts(prompts)
 
-        if any(
-            not isinstance(prompt, str) or not prompt.strip()
-            for prompt in prompts
-        ):
-            raise ValueError(
-                "Every prompt must be a non-empty string."
-            )
-
-        loaded_image = self._load(image)
-
-        try:
-            image_inputs = self.processor(
-                images=loaded_image,
-                return_tensors="pt",
-            ).to(self.device)
-
-            text_inputs = self.processor(
-                text=prompts,
-                return_tensors="pt",
-                padding=True,
-                truncation=True,
-            ).to(self.device)
-
-            with torch.inference_mode():
-                image_features = self.model.get_image_features(
-                    **image_inputs
-                )
-
-                text_features = self.model.get_text_features(
-                    **text_inputs
-                )
-
-                image_features = torch.nn.functional.normalize(
-                    image_features.float(),
-                    p=2,
-                    dim=1,
-                )
-
-                text_features = torch.nn.functional.normalize(
-                    text_features.float(),
-                    p=2,
-                    dim=1,
-                )
-
-                self._validate_features(
-                    image_features,
-                    expected_rows=1,
-                )
-
-                self._validate_features(
-                    text_features,
-                    expected_rows=len(prompts),
-                )
-
-                similarities = image_features @ text_features.T
-
-            result = similarities.cpu().numpy()[0].astype(
-                np.float32,
-                copy=False,
-            )
-
-            if not np.isfinite(result).all():
-                raise RuntimeError(
-                    "Text similarity scores contain non-finite values."
-                )
-
-            return result
-
-        finally:
-            loaded_image.close()
+        return self.compare_embedding_to_text(
+            image_embedding,
+            text_embeddings,
+        )
