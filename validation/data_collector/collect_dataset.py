@@ -33,7 +33,7 @@ CATEGORY_CONFIG: dict[str, dict[str, Any]] = {
         "preferred_any": ["person", "people", "wear", "wearing", "feet", "foot", "walking"],
     },
     "footwear/lifestyle": {
-        "target": 15,
+        "target": 20,
         "queries": [
             "sneaker street style", "walking shoes outdoor",
             "footwear fashion street photography", "person walking shoes street",
@@ -45,7 +45,7 @@ CATEGORY_CONFIG: dict[str, dict[str, Any]] = {
                           "hiking", "wearing"],
     },
     "footwear/mixed": {
-        "target": 10,
+        "target": 15,
         "queries": [
             "shoes with clothing outfit", "footwear with accessories",
             "shoes beside bag", "sneakers fashion accessories", "boots clothing fashion",
@@ -55,6 +55,26 @@ CATEGORY_CONFIG: dict[str, dict[str, Any]] = {
         "preferred_any": ["bag", "clothing", "outfit", "accessory", "accessories",
                           "fashion", "object", "objects"],
     },
+    "footwear/product": {
+    "target": 40,
+    "queries": [
+        "sneakers isolated product photography",
+        "running shoes product photograph",
+        "leather boots product photography",
+        "sandals isolated product image",
+        "casual shoes studio product photography",
+        "footwear catalogue photography",
+    ],
+    "required_any": [
+        "shoe", "shoes", "sneaker", "sneakers",
+        "boot", "boots", "sandal", "sandals",
+        "footwear", "trainer", "trainers",
+    ],
+    "preferred_any": [
+        "product", "isolated", "studio", "catalogue",
+        "catalog", "product photography", "white background",
+    ],
+},
     "non_footwear/people": {
         "target": 25,
         "queries": [
@@ -207,6 +227,28 @@ def relevance_check(item: CommonsFile, category_key: str, config: dict[str, Any]
         return False, "no_footwear_keyword"
     if category_key.startswith("footwear/") and not preferred_hits:
         return False, "no_subcategory_context_keyword"
+
+    # Product images need explicit product/studio/catalogue context.
+    # This prevents worn-footwear and lifestyle photographs from being
+    # accepted into the footwear/product candidate category.
+    if category_key == "footwear/product":
+        product_context_terms = {
+            "product",
+            "isolated",
+            "studio",
+            "catalogue",
+            "catalog",
+            "white background",
+            "product photography",
+        }
+        product_context_hits = [
+            term for term in product_context_terms
+            if f" {term} " in padded
+        ]
+        if not product_context_hits:
+            return False, "no_product_photography_context"
+        preferred_hits.extend(product_context_hits)
+
     return True, ",".join((required_hits + preferred_hits)[:12])
 
 
