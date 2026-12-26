@@ -1,19 +1,7 @@
-<div align="center">
-
 # Visual Search
 
 ### Find footwear by showing it what you're looking for.
 
-Upload a photograph. Get back visually similar footwear from 50,025 indexed images.
-
-![Status](https://img.shields.io/badge/status-active%20development-yellow)
-![Python](https://img.shields.io/badge/Python-3.10-3776AB?logo=python&logoColor=white)
-![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?logo=pytorch&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
-![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
-<div/>
 Visual Search is an image-based product-discovery prototype. Instead of describing a shoe with keywords, a user uploads a reference image and discovers visually similar footwear from a collection of **50,025 product images**.
 
 The project explores a simple idea:
@@ -436,7 +424,13 @@ The frontend has since been manually checked by the project owner for responsive
 - Do not claim accuracy, generalisation or production readiness without appropriate evidence.
 - Keep experimental components out of the production path until results justify their inclusion.
 
-
 ## Acknowledgements
 
-[UT Zappos50K](https://vision.cs.utexas.edu/projects/finegrained/utzap50k/) · [OpenAI CLIP](https://huggingface.co/openai/clip-vit-base-patch32) · Hugging Face Transformers · PyTorch · PostgreSQL and pgvector · FastAPI and Starlette · Redis · React and Vite
+- UT Zappos50K footwear dataset.
+- OpenAI CLIP ViT-B/32 — `openai/clip-vit-base-patch32`.
+- Hugging Face Transformers.
+- PyTorch.
+- PostgreSQL and pgvector.
+- FastAPI and Starlette.
+- Redis.
+- React and Vite.
