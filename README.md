@@ -13,7 +13,7 @@ Upload a photograph. Get back visually similar footwear from 50,025 indexed imag
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
 ![React](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
-
+<div/>
 Visual Search is an image-based product-discovery prototype. Instead of describing a shoe with keywords, a user uploads a reference image and discovers visually similar footwear from a collection of **50,025 product images**.
 
 The project explores a simple idea:
