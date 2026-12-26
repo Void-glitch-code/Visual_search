@@ -1,9 +1,9 @@
 """
-Baseline CLIP prompt definitions.
+CLIP prompt definitions.
 
-These prompts are deliberately preserved so existing calibration_scores.csv
-remains comparable. Any prompt change requires regenerating calibration scores
-and recalibrating thresholds.
+Any prompt change requires regenerating calibration scores and
+recalibrating thresholds. The "artwork_graphics" group was added after the
+baseline, so older calibration_scores.csv files are not comparable.
 """
 
 FOOTWEAR_PROMPTS = {
@@ -75,6 +75,13 @@ NON_FOOTWEAR_PROMPTS = {
         "A photograph of a cat.",
         "A photograph of a wild animal.",
         "A photograph of birds or other wildlife.",
+    ],
+    "artwork_graphics": [
+        "An anime illustration.",
+        "An anime movie poster with text.",
+        "A cartoon or comic book drawing.",
+        "A digital painting or fantasy artwork.",
+        "A screenshot of a website or app.",
     ],
 }
 
