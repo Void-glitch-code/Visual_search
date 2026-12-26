@@ -1,158 +1,139 @@
+from __future__ import annotations
 
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from validation.config import (
+    FOOTWEAR_LABEL,
+    NON_FOOTWEAR_LABEL,
+    MAX_FALSE_ACCEPTS,
+    MAX_FALSE_REJECTS,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
+META = ROOT / "Image&Data" / "validation" / "metadata"
+INPUT = META / "calibration_scores.csv"
+OUTPUT = META / "threshold_candidates.csv"
+SWEEP_OUTPUT = META / "threshold_sweep.csv"
 
-INPUT = (
-    ROOT / "Image&Data" / "validation" / "metadata"
-    / "calibration_scores.csv"
-)
+REQUIRED = {"label", "footwear_score", "margin"}
 
-OUTPUT = (
-    ROOT / "Image&Data" / "validation" / "metadata"
-    / "threshold_candidates.csv"
-)
 
-MAX_FALSE_ACCEPTS = 1
-MAX_FALSE_REJECTS = 3
+def load_calibration() -> pd.DataFrame:
+    if not INPUT.is_file():
+        raise FileNotFoundError(INPUT)
+    df = pd.read_csv(INPUT)
+    missing = REQUIRED - set(df.columns)
+    if missing:
+        raise ValueError(f"Missing columns: {sorted(missing)}")
+    if df.empty or df[list(REQUIRED)].isna().any().any():
+        raise ValueError("Calibration data is empty or has missing required values.")
+    valid = {FOOTWEAR_LABEL, NON_FOOTWEAR_LABEL}
+    labels = set(df["label"].astype(str).unique())
+    if labels - valid:
+        raise ValueError(f"Invalid labels: {sorted(labels - valid)}")
+    for col in ("footwear_score", "margin"):
+        df[col] = pd.to_numeric(df[col], errors="raise")
+        if not np.isfinite(df[col].to_numpy(float)).all():
+            raise ValueError(f"{col} contains NaN or infinity.")
+    if not df["footwear_score"].between(-1.0001, 1.0001).all():
+        raise ValueError("footwear_score outside cosine range.")
+    if not df["margin"].between(-2.0001, 2.0001).all():
+        raise ValueError("margin outside cosine-difference range.")
+    if df["label"].nunique() != 2:
+        raise ValueError("Both classes must be represented.")
+    return df
+
+
+def evaluate(y, f, m, approve_t, reject_t, margin_t):
+    if margin_t <= 0:
+        raise ValueError("Margin threshold must be strictly positive.")
+    approved = (f >= approve_t) & (m >= margin_t)
+    rejected = (f <= reject_t) & (m <= -margin_t)
+    if np.any(approved & rejected):
+        raise AssertionError("Approval and rejection regions overlap.")
+
+    fa = int((approved & ~y).sum())
+    ta = int((approved & y).sum())
+    fr = int((rejected & y).sum())
+    tr = int((rejected & ~y).sum())
+    n_pos, n_neg = int(y.sum()), int((~y).sum())
+    auto = int(approved.sum() + rejected.sum())
+    correct = ta + tr
+    return {
+        "approve_threshold": float(approve_t),
+        "reject_threshold": float(reject_t),
+        "margin_threshold": float(margin_t),
+        "true_approvals": ta,
+        "false_accepts": fa,
+        "true_rejections": tr,
+        "false_rejects": fr,
+        "manual_review": len(y) - auto,
+        "automatic_decisions": auto,
+        "correct_automatic_decisions": correct,
+        "automatic_coverage": auto / len(y),
+        "correct_automatic_coverage": correct / len(y),
+        "false_acceptance_rate": fa / n_neg,
+        "false_rejection_rate": fr / n_pos,
+        "approval_precision": ta / int(approved.sum()) if approved.any() else np.nan,
+        "rejection_precision": tr / int(rejected.sum()) if rejected.any() else np.nan,
+        "selective_error_rate": (fa + fr) / auto if auto else np.nan,
+        "feasible": fa <= MAX_FALSE_ACCEPTS and fr <= MAX_FALSE_REJECTS,
+    }
 
 
 def main():
-    df = pd.read_csv(INPUT)
+    df = load_calibration()
+    y = df["label"].to_numpy() == FOOTWEAR_LABEL
+    f = df["footwear_score"].to_numpy(float)
+    m = df["margin"].to_numpy(float)
 
-    required = {
-        "label",
-        "footwear_score",
-        "margin",
-    }
+    # Thresholds at observed score boundaries; nextafter sentinels represent
+    # a no-approval/no-rejection option. Positive margin prevents overlap.
+    approve_candidates = sorted(set(f.tolist()))
+    approve_candidates.append(float(np.nextafter(np.max(f), np.inf)))
+    reject_candidates = [float(np.nextafter(np.min(f), -np.inf))]
+    reject_candidates += sorted(set(f.tolist()))
+    margin_candidates = sorted(set(float(abs(x)) for x in m if abs(x) > 0))
+    if not margin_candidates:
+        raise ValueError("No positive margin candidates found.")
 
-    missing = required - set(df.columns)
-    if missing:
-        raise ValueError(f"Missing columns: {missing}")
+    rows = []
+    for mt in margin_candidates:
+        for at in approve_candidates:
+            for rt in reject_candidates:
+                rows.append(evaluate(y, f, m, at, rt, mt))
 
-    if df.empty or df[list(required)].isna().any().any():
-        raise ValueError("Empty data or missing required values.")
+    sweep = pd.DataFrame(rows)
+    feasible = sweep[sweep["feasible"]].copy()
+    if feasible.empty:
+        raise RuntimeError("No threshold combination satisfies error constraints.")
 
-    y = (df["label"] == "footwear").to_numpy()
-    footwear_score = df["footwear_score"].to_numpy(dtype=float)
-    margin = df["margin"].to_numpy(dtype=float)
+    # Maximise correct automatic decisions. Tie-break conservatively.
+    feasible = feasible.sort_values(
+        ["correct_automatic_decisions", "false_accepts", "false_rejects",
+         "margin_threshold", "automatic_decisions"],
+        ascending=[False, True, True, False, False],
+        kind="stable",
+    )
+    best = feasible.iloc[0]
+    META.mkdir(parents=True, exist_ok=True)
+    sweep.to_csv(SWEEP_OUTPUT, index=False)
+    pd.DataFrame([best]).to_csv(OUTPUT, index=False)
 
-    positive_count = int(y.sum())
-    negative_count = int((~y).sum())
-
-    if positive_count == 0 or negative_count == 0:
-        raise ValueError("Both classes must be represented.")
-
-    approve_candidates = np.unique(footwear_score)
-    reject_candidates = np.unique(footwear_score)
-    margin_candidates = np.unique(np.abs(margin))
-
-    best = None
-
-    for margin_threshold in margin_candidates:
-
-        # Approval: high footwear score and positive margin.
-        approve_options = []
-
-        for threshold in approve_candidates:
-            approved = (
-                (footwear_score >= threshold)
-                & (margin >= margin_threshold)
-            )
-
-            false_accepts = int((approved & ~y).sum())
-            true_accepts = int((approved & y).sum())
-
-            if false_accepts <= MAX_FALSE_ACCEPTS:
-                approve_options.append(
-                    (true_accepts, -false_accepts, threshold)
-                )
-
-        if not approve_options:
-            continue
-
-        best_approve = max(approve_options)
-
-        # Rejection: low footwear score and negative margin.
-        reject_options = []
-
-        for threshold in reject_candidates:
-            rejected = (
-                (footwear_score <= threshold)
-                & (margin <= -margin_threshold)
-            )
-
-            false_rejects = int((rejected & y).sum())
-            true_rejects = int((rejected & ~y).sum())
-
-            if false_rejects <= MAX_FALSE_REJECTS:
-                reject_options.append(
-                    (true_rejects, -false_rejects, threshold)
-                )
-
-        if not reject_options:
-            continue
-
-        best_reject = max(reject_options)
-
-        approved_count = best_approve[0] + (-best_approve[1])
-        rejected_count = best_reject[0] + (-best_reject[1])
-
-        candidate = {
-            "approve_threshold": best_approve[2],
-            "reject_threshold": best_reject[2],
-            "margin_threshold": margin_threshold,
-            "true_approvals": best_approve[0],
-            "false_accepts": -best_approve[1],
-            "true_rejections": best_reject[0],
-            "false_rejects": -best_reject[1],
-            "manual_review": (
-                len(df) - approved_count - rejected_count
-            ),
-            "automatic_decisions": approved_count + rejected_count,
-        }
-
-        if (
-            best is None
-            or candidate["automatic_decisions"]
-            > best["automatic_decisions"]
-        ):
-            best = candidate
-
-    if best is None:
-        raise RuntimeError(
-            "No threshold combination satisfies the error limits."
-        )
-
-    result = pd.DataFrame([best])
-    result.to_csv(OUTPUT, index=False)
-
-    print("\nCalibration threshold recommendation")
-    print("------------------------------------")
-
+    print("\nCALIBRATION RECOMMENDATION")
+    print("-------------------------")
     for key, value in best.items():
-        if isinstance(value, float):
-            print(f"{key}: {value:.6f}")
+        if isinstance(value, (float, np.floating)):
+            print(f"{key}: {value:.6f}" if np.isfinite(value) else f"{key}: N/A")
         else:
             print(f"{key}: {value}")
-
-    print("\nError rates:")
-    print(
-        "False acceptance rate: "
-        f"{best['false_accepts'] / negative_count:.2%}"
-    )
-    print(
-        "False rejection rate: "
-        f"{best['false_rejects'] / positive_count:.2%}"
-    )
-
-    print(f"\nSaved to: {OUTPUT}")
-    print("\nThese are calibration recommendations only.")
-    print("Production configuration remains unchanged.")
+    print(f"Feasible candidates: {len(feasible)} / {len(sweep)}")
+    print(f"Recommendation: {OUTPUT}")
+    print(f"Full sweep: {SWEEP_OUTPUT}")
+    print("Calibration only; production automation remains disabled.")
 
 
 if __name__ == "__main__":

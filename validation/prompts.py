@@ -1,9 +1,9 @@
-
 """
-Prompt definitions for the Visual Search semantic validator.
+CLIP prompt definitions.
 
-The validator uses the existing CLIP model to compare image
-embeddings against these text descriptions.
+Any prompt change requires regenerating calibration scores and
+recalibrating thresholds. The "artwork_graphics" group was added after the
+baseline, so older calibration_scores.csv files are not comparable.
 """
 
 FOOTWEAR_PROMPTS = {
@@ -17,7 +17,6 @@ FOOTWEAR_PROMPTS = {
         "A pair of formal dress shoes.",
         "A pair of athletic running shoes.",
     ],
-
     "worn": [
         "A photograph of a person wearing shoes.",
         "A person wearing sneakers on their feet.",
@@ -26,7 +25,6 @@ FOOTWEAR_PROMPTS = {
         "A close-up photograph of feet wearing footwear.",
         "A photograph of a person wearing athletic shoes.",
     ],
-
     "lifestyle": [
         "A lifestyle photograph featuring visible footwear.",
         "A street fashion photograph showing a person's shoes.",
@@ -35,7 +33,6 @@ FOOTWEAR_PROMPTS = {
         "A photograph of hiking boots being worn outdoors.",
         "A fashion photograph where footwear is clearly visible.",
     ],
-
     "mixed": [
         "A photograph of shoes alongside other objects.",
         "A photograph showing footwear with clothing and accessories.",
@@ -46,7 +43,6 @@ FOOTWEAR_PROMPTS = {
     ],
 }
 
-
 NON_FOOTWEAR_PROMPTS = {
     "people": [
         "A portrait photograph of a person.",
@@ -55,7 +51,6 @@ NON_FOOTWEAR_PROMPTS = {
         "A photograph of a person sitting without visible footwear.",
         "A photograph of a person standing without visible shoes.",
     ],
-
     "objects": [
         "A product photograph of a laptop computer.",
         "A product photograph of a smartphone.",
@@ -65,7 +60,6 @@ NON_FOOTWEAR_PROMPTS = {
         "A photograph of electronic devices.",
         "A still life photograph of everyday objects.",
     ],
-
     "scenes": [
         "A photograph of a natural landscape.",
         "A photograph of a mountain range.",
@@ -74,7 +68,6 @@ NON_FOOTWEAR_PROMPTS = {
         "A photograph of a forest or river.",
         "A photograph of a street or urban environment.",
     ],
-
     "food_animals": [
         "A photograph of food served on a plate.",
         "A photograph of fruit and vegetables.",
@@ -83,41 +76,28 @@ NON_FOOTWEAR_PROMPTS = {
         "A photograph of a wild animal.",
         "A photograph of birds or other wildlife.",
     ],
+    "artwork_graphics": [
+        "An anime illustration.",
+        "An anime movie poster with text.",
+        "A cartoon or comic book drawing.",
+        "A digital painting or fantasy artwork.",
+        "A screenshot of a website or app.",
+    ],
 }
 
 
 def get_all_prompts() -> dict[str, list[str]]:
-    """
-    Return flattened prompt groups for semantic comparison.
-
-    Keys represent semantic categories.
-    Values contain the text prompts for each category.
-    """
-
-    prompts = {}
-
-    for category, descriptions in FOOTWEAR_PROMPTS.items():
-        prompts[f"footwear_{category}"] = descriptions
-
-    for category, descriptions in NON_FOOTWEAR_PROMPTS.items():
-        prompts[f"non_footwear_{category}"] = descriptions
-
-    return prompts
+    result = {}
+    for category, prompts in FOOTWEAR_PROMPTS.items():
+        result[f"footwear_{category}"] = prompts
+    for category, prompts in NON_FOOTWEAR_PROMPTS.items():
+        result[f"non_footwear_{category}"] = prompts
+    return result
 
 
 def get_footwear_prompts() -> list[str]:
-    """Return all footwear prompts."""
-    return [
-        prompt
-        for prompts in FOOTWEAR_PROMPTS.values()
-        for prompt in prompts
-    ]
+    return [p for group in FOOTWEAR_PROMPTS.values() for p in group]
 
 
 def get_non_footwear_prompts() -> list[str]:
-    """Return all non-footwear prompts."""
-    return [
-        prompt
-        for prompts in NON_FOOTWEAR_PROMPTS.values()
-        for prompt in prompts
-    ]
+    return [p for group in NON_FOOTWEAR_PROMPTS.values() for p in group]
